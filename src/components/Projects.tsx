@@ -59,17 +59,25 @@ const Projects = () => {
                   {/* Links (pushed to the bottom so buttons line up across a row) */}
                   <div className="mt-auto flex flex-wrap gap-3 pt-6">
                     <Button variant="brandOutline" size="sm" asChild>
-                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Live Demo, ${project.title} (opens in a new tab)`}
+                      >
                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
                         Live Demo
-                        <span className="sr-only">, {project.title} (opens in a new tab)</span>
                       </a>
                     </Button>
                     <Button variant="ghost" size="sm" asChild>
-                      <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Code, ${project.title} source on GitHub (opens in a new tab)`}
+                      >
                         <Github className="h-4 w-4" aria-hidden="true" />
                         Code
-                        <span className="sr-only">, {project.title} source on GitHub (opens in a new tab)</span>
                       </a>
                     </Button>
                   </div>

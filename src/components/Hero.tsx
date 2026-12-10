@@ -13,13 +13,21 @@ const Hero = () => {
   // Short staggered entrance; skipped entirely (content visible at once) under reduced motion.
   const enter = (delay = "") => (prefersReducedMotion ? "" : `opacity-0 animate-fade-in-up ${delay}`);
 
-  const scrollToProjects = () => {
-    document.getElementById("projects")?.scrollIntoView({ behavior: scrollBehavior });
+  // Scroll to a section and move keyboard focus to its heading (same behavior as the navbar links),
+  // so the next Tab continues inside that section and screen readers announce where the user landed.
+  const goToSection = (id: string) => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    section.scrollIntoView({ behavior: scrollBehavior });
+    const target = document.getElementById(section.getAttribute("aria-labelledby") ?? "") ?? section;
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.style.outline = "none";
+    target.focus({ preventScroll: true });
   };
 
-  const scrollToContact = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: scrollBehavior });
-  };
+  const scrollToProjects = () => goToSection("projects");
+
+  const scrollToContact = () => goToSection("contact");
 
   return (
     <section
@@ -88,18 +96,21 @@ const Hero = () => {
 
             {/* Social links */}
             <div className={`mt-10 flex items-center gap-3 ${enter("animation-delay-500")}`}>
-              {socialLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border bg-secondary/50 text-muted-foreground transition-[color,background-color,border-color] duration-base ease-out-soft hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  aria-label={link.label}
-                >
-                  <link.icon className="h-5 w-5" aria-hidden="true" />
-                </a>
-              ))}
+              {socialLinks.map((link) => {
+                const isExternal = link.href.startsWith("http");
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border bg-secondary/50 text-muted-foreground transition-[color,background-color,border-color] duration-base ease-out-soft hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    aria-label={isExternal ? `${link.label} (opens in a new tab)` : link.label}
+                  >
+                    <link.icon className="h-5 w-5" aria-hidden="true" />
+                  </a>
+                );
+              })}
             </div>
           </div>
 

@@ -11,7 +11,8 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <main>
+      {/* Target of the skip link and the logo link; focusable by script only, no outline */}
+      <main id="main" tabIndex={-1} className="focus:outline-none">
         <Hero />
         <About />
         <Skills />
