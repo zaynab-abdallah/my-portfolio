@@ -14,7 +14,17 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ["Geist", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        mono: ['"Geist Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+      },
+      // Fluid type scale (min at ~390px viewport, max at ~1280px).
+      fontSize: {
+        display: ["clamp(2.5rem, 1.5rem + 5vw, 5.5rem)", { lineHeight: "1.02", letterSpacing: "-0.035em" }],
+        h1: ["clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem)", { lineHeight: "1.1", letterSpacing: "-0.03em" }],
+        h2: ["clamp(1.875rem, 1.4rem + 2vw, 3rem)", { lineHeight: "1.15", letterSpacing: "-0.025em" }],
+        h3: ["clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem)", { lineHeight: "1.3", letterSpacing: "-0.015em" }],
+        lead: ["clamp(1.0625rem, 1rem + 0.35vw, 1.25rem)", { lineHeight: "1.65", letterSpacing: "-0.005em" }],
+        eyebrow: ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.14em" }],
       },
       colors: {
         border: "hsl(var(--border))",
