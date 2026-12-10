@@ -1,173 +1,122 @@
-import { useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { socialLinks } from "@/data/social";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import profilePhoto from "@/img/WhatsApp Image 2026-10-16 at 12.59.10 AM.jpeg";
-import TypingEffect from "@/components/TypingEffect";
 
 const Hero = () => {
-  const [nameTypingComplete, setNameTypingComplete] = useState(false);
-  const [nameStartTyping, setNameStartTyping] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  // "instant" (not "auto") because html has a global scroll-behavior: smooth.
+  const scrollBehavior: ScrollBehavior = prefersReducedMotion ? "instant" : "smooth";
+
+  // Short staggered entrance; skipped entirely (content visible at once) under reduced motion.
+  const enter = (delay = "") => (prefersReducedMotion ? "" : `opacity-0 animate-fade-in-up ${delay}`);
 
   const scrollToProjects = () => {
-    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("projects")?.scrollIntoView({ behavior: scrollBehavior });
   };
 
   const scrollToContact = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("contact")?.scrollIntoView({ behavior: scrollBehavior });
   };
 
   return (
-    <section className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-background to-secondary/20" />
-      
-      {/* Subtle grid pattern */}
-      <div 
-        className="absolute inset-0 opacity-[0.02]"
+    <section
+      aria-labelledby="hero-title"
+      className="relative overflow-hidden pt-28 pb-section lg:flex lg:min-h-[100svh] lg:items-center lg:pt-32"
+    >
+      {/* Subtle grid pattern, faded towards the edges */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-[0.03]"
         style={{
           backgroundImage: `linear-gradient(hsl(var(--primary)) 1px, transparent 1px),
                            linear-gradient(90deg, hsl(var(--primary)) 1px, transparent 1px)`,
-          backgroundSize: '60px 60px'
+          backgroundSize: "60px 60px",
+          maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+          WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
         }}
       />
 
-      {/* Glow effect */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px]" />
+      {/* Single faint glow behind the photo side */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-24 right-0 h-[520px] w-[520px] translate-x-1/4 rounded-full bg-primary/10 blur-[120px]"
+      />
 
-      <div className="section-container relative z-10 text-center">
-        <div className="max-w-4xl mx-auto">
-          {/* Status badge */}
-          <div className="opacity-0 animate-fade-in-up inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-secondary/50 text-sm text-muted-foreground mb-8">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            Available for new opportunities
-          </div>
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+          {/* Text column (first in reading order) */}
+          <div>
+            {/* Status badge */}
+            <Badge variant="status" className={`mb-6 ${enter()}`}>
+              <span className="h-2 w-2 rounded-full bg-green-500 motion-safe:animate-pulse" aria-hidden="true" />
+              Available for new opportunities
+            </Badge>
 
-          {/* Name with Photo */}
-          <div className="opacity-0 animate-fade-in-up animation-delay-100 flex flex-col items-center gap-6 mb-4">
-            {/* Profile Photo with Rotating Border */}
-            {/* 
-              CUSTOMIZATION GUIDE:
-              - Border Rotation Speed: Change '10s' to adjust speed (higher = slower)
-              - Border Opacity: Change 'opacity-80' (0-100)
-              - Border Colors: Edit gradient classes (from-primary, via-primary/70, to-primary)
-              - Border Width: Change '-inset-3' (larger = thicker border)
-              - Photo Size: Change w-32/h-32 md:w-40/h-40 lg:w-48/h-48
-              - Float Animation Speed: Change '4s' (higher = slower)
-              - Float Distance: Edit float animation in index.css (translateY value)
-              - Glow Intensity: Change 'blur-3xl' (blur-sm, blur-md, blur-lg, blur-xl, blur-2xl, blur-3xl)
-              - Glow Opacity: Change 'bg-primary/30' (primary/10 to primary/50)
-              - Border Color: Change 'border-primary/30' (primary/10 to primary/50)
-            */}
-            <div className="relative inline-block">
-              {/* Rotating Border Ring - أبطأ وأوضح */}
-              <div 
-                className="absolute -inset-4 rounded-full bg-gradient-to-r from-primary via-highlight to-primary opacity-90"
-                style={{ 
-                  animation: 'rotate-border 15s linear infinite'
-                }}
-              >
-                <div className="absolute inset-[4px] rounded-full bg-background"></div>
-              </div>
-              {/* Photo Container with Floating Animation - حركة أوضح */}
-              <div 
-                className="relative w-36 h-36 md:w-44 md:h-44 lg:w-52 lg:h-52 rounded-full overflow-hidden border-4 border-primary/50 shadow-2xl z-10 hover:scale-105 transition-transform duration-300"
-                style={{
-                  animation: 'float 5s ease-in-out infinite'
-                }}
-              >
-                <img 
-                  src={profilePhoto} 
-                  alt="Zaynab Shaltout" 
-                  className="w-full h-full object-cover"
-                  style={{
-                    objectPosition: 'center 1%'
-                  }}
-                />
-              </div>
-              {/* Glow effect behind photo - توهج أقوى */}
-              <div 
-                className="absolute inset-0 rounded-full bg-primary/40 blur-[60px] -z-10"
-                style={{ 
-                  animation: 'float 5s ease-in-out infinite',
-                  animationDelay: '0.7s'
-                }}
-              ></div>
-            </div>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight">
-              <TypingEffect 
-                text="Hi, I'm " 
-                speed={80}
-                showCursor={false}
-                onComplete={() => {
-                  setNameStartTyping(true);
-                }}
-              />
-              {nameStartTyping && (
-                <TypingEffect 
-                  text="Zaynab Shaltout" 
-                  speed={100}
-                  className="text-gradient"
-                  showCursor={false}
-                  onComplete={() => {
-                    setNameTypingComplete(true);
-                  }}
-                />
-              )}
+            {/* Name */}
+            <h1
+              id="hero-title"
+              className={`text-balance text-display font-semibold text-foreground ${enter("animation-delay-100")}`}
+            >
+              Hi, I'm <span className="text-gradient">Zaynab Shaltout</span>
             </h1>
+
+            {/* Title */}
+            <p className={`mt-4 text-lead font-medium text-foreground/80 ${enter("animation-delay-200")}`}>
+              Full-Stack Developer | React &amp; Next.js
+            </p>
+
+            {/* Description */}
+            <p className={`mt-6 max-w-xl text-lead text-muted-foreground ${enter("animation-delay-300")}`}>
+              I build complete web applications, from responsive React and Next.js interfaces
+              to API routes, authentication, and cloud backend services. I care about clean code
+              and products that are simple and pleasant to use.
+            </p>
+
+            {/* CTAs */}
+            <div className={`mt-10 flex flex-col gap-3 sm:flex-row sm:items-center ${enter("animation-delay-400")}`}>
+              <Button variant="brand" size="lg" className="w-full sm:w-auto" onClick={scrollToProjects}>
+                View Projects
+                <ArrowDown className="ml-1 h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button variant="brandOutline" size="lg" className="w-full sm:w-auto" onClick={scrollToContact}>
+                Contact Me
+              </Button>
+            </div>
+
+            {/* Social links */}
+            <div className={`mt-10 flex items-center gap-3 ${enter("animation-delay-500")}`}>
+              {socialLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target={link.href.startsWith("http") ? "_blank" : undefined}
+                  rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border bg-secondary/50 text-muted-foreground transition-[color,background-color,border-color] duration-base ease-out-soft hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  aria-label={link.label}
+                >
+                  <link.icon className="h-5 w-5" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
           </div>
 
-          {/* Title */}
-          <p className="text-xl md:text-2xl lg:text-3xl text-muted-foreground font-light mb-6">
-            {nameTypingComplete && (
-              <TypingEffect 
-                text="Full-Stack Developer | React & Next.js"
-                speed={80}
+          {/* Photo: above the text on mobile, right column on desktop */}
+          <div className={`order-first justify-self-start lg:order-last lg:justify-self-end ${enter()}`}>
+            <div className="rounded-full bg-gradient-to-br from-primary via-highlight to-primary/40 p-[2px] shadow-card">
+              <img
+                src={profilePhoto}
+                alt="Zaynab Shaltout"
+                width={320}
+                height={320}
+                decoding="async"
+                className="h-28 w-28 rounded-full border-4 border-background object-cover sm:h-32 sm:w-32 lg:h-72 lg:w-72 xl:h-80 xl:w-80"
+                style={{ objectPosition: "center 1%" }}
               />
-            )}
-          </p>
-
-          {/* Description */}
-          <p className="opacity-0 animate-fade-in-up animation-delay-300 text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            I build complete web applications, from responsive React and Next.js interfaces
-            to API routes, authentication, and cloud backend services. I care about clean code
-            and products that are simple and pleasant to use.
-          </p>
-
-          {/* CTAs */}
-          <div className="opacity-0 animate-fade-in-up animation-delay-400 flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-            <Button variant="hero" size="lg" onClick={scrollToProjects}>
-              View Projects
-              <ArrowDown className="ml-1 h-4 w-4" />
-            </Button>
-            <Button variant="heroOutline" size="lg" onClick={scrollToContact}>
-              Contact Me
-            </Button>
+            </div>
           </div>
-
-          {/* Social links */}
-          <div className="opacity-0 animate-fade-in-up animation-delay-500 flex items-center justify-center gap-4">
-            {socialLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.href.startsWith("http") ? "_blank" : undefined}
-                rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="p-3 rounded-lg border border-border bg-secondary/50 text-muted-foreground hover:text-primary hover:border-primary/50 transition-all duration-300"
-                aria-label={link.label}
-              >
-                <link.icon className="h-5 w-5" />
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 opacity-0 animate-fade-in animation-delay-500">
-        <div className="flex flex-col items-center gap-2 text-muted-foreground">
-          <span className="text-xs uppercase tracking-widest">Scroll</span>
-          <div className="w-px h-8 bg-gradient-to-b from-muted-foreground to-transparent" />
         </div>
       </div>
     </section>
