@@ -33,8 +33,8 @@ const Projects = () => {
                   <img
                     src={project.image}
                     alt={`Screenshot of ${project.title}`}
-                    width={1350}
-                    height={627}
+                    width={project.imageWidth}
+                    height={project.imageHeight}
                     loading="lazy"
                     decoding="async"
                     className="block h-auto w-full"
