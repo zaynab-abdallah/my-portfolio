@@ -1,4 +1,5 @@
-import { Github, Linkedin, Mail, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
+import { socialLinks } from "@/data/social";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -19,31 +20,18 @@ const Footer = () => {
 
           {/* Right - Social links */}
           <div className="flex items-center gap-4">
-            <a 
-              href="https://github.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-secondary transition-all"
-              aria-label="GitHub"
-            >
-              <Github className="h-5 w-5" />
-            </a>
-            <a 
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-secondary transition-all"
-              aria-label="LinkedIn"
-            >
-              <Linkedin className="h-5 w-5" />
-            </a>
-            <a 
-              href="mailto:hello@johndoe.dev"
-              className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-secondary transition-all"
-              aria-label="Email"
-            >
-              <Mail className="h-5 w-5" />
-            </a>
+            {socialLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target={link.href.startsWith("http") ? "_blank" : undefined}
+                rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-secondary transition-all"
+                aria-label={link.label}
+              >
+                <link.icon className="h-5 w-5" />
+              </a>
+            ))}
           </div>
         </div>
       </div>

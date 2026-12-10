@@ -1,34 +1,8 @@
-import { Mail, Github, Linkedin, MapPin, Download } from "lucide-react";
+import { Mail, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { contactInfo } from "@/data/social";
 
 const Contact = () => {
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: "Email",
-      value: "zaynabshaltout718@gmail.com",
-      href: "zaynabshaltout718@gmail.com"
-    },
-    {
-      icon: Github,
-      label: "GitHub",
-      value: "zaynab-abdallah",
-      href: "https://github.com/zaynab-abdallah"
-    },
-    {
-      icon: Linkedin,
-      label: "LinkedIn",
-      value: "Zaynab Abdallah Shaltout",
-      href: "https://www.linkedin.com/in/zaynab-abdallah-shaltout-327235353/"
-    },
-    {
-      icon: MapPin,
-      label: "Location",
-      value: "Egypt, Damietta",
-      href: null
-    }
-  ];
-
   return (
     <section id="contact" className="relative bg-secondary/30">
       <div className="section-container ">
