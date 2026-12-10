@@ -57,7 +57,7 @@ export const contactInfo: ContactInfoItem[] = [
   {
     icon: MapPin,
     label: "Location",
-    value: "Egypt, Damietta",
+    value: "Damietta, Egypt",
     href: null
   }
 ];
