@@ -25,7 +25,7 @@ export const socialLinks: SocialLink[] = [
   {
     icon: Mail,
     label: "Email",
-    href: "mailto:hello@johndoe.dev"
+    href: "mailto:zaynabshaltout718@gmail.com"
   }
 ];
 
@@ -42,7 +42,7 @@ export const contactInfo: ContactInfoItem[] = [
     icon: Mail,
     label: "Email",
     value: "zaynabshaltout718@gmail.com",
-    href: "zaynabshaltout718@gmail.com"
+    href: "mailto:zaynabshaltout718@gmail.com"
   },
   {
     icon: Github,
