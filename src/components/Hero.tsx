@@ -62,7 +62,7 @@ const Hero = () => {
             <div className="relative inline-block">
               {/* Rotating Border Ring - أبطأ وأوضح */}
               <div 
-                className="absolute -inset-4 rounded-full bg-gradient-to-r from-primary via-cyan-400 to-primary opacity-90"
+                className="absolute -inset-4 rounded-full bg-gradient-to-r from-primary via-highlight to-primary opacity-90"
                 style={{ 
                   animation: 'rotate-border 15s linear infinite'
                 }}
