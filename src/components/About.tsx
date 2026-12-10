@@ -1,4 +1,4 @@
-import { Code, Users, Zap, Heart } from "lucide-react";
+import { Code, BookOpen, Zap, Heart } from "lucide-react";
 
 const About = () => {
   const highlights = [
@@ -13,9 +13,9 @@ const About = () => {
       description: "I optimize every project for speed and efficiency."
     },
     {
-      icon: Users,
-      title: "Collaboration",
-      description: "I am a strong communicator who thrives in agile team environments."
+      icon: BookOpen,
+      title: "Continuous Learning",
+      description: "I keep growing by planning, building, and deploying independent projects from start to finish."
     },
     {
       icon: Heart,
@@ -34,20 +34,20 @@ const About = () => {
               About Me
             </span>
             <h2 className="section-title">
-            Building user interfaces with care and continuous learning
+            Building complete web applications, from interface to API
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>
-              JavaScript, and hands-on experience building user interfaces using React and Vanilla JavaScript. Over the past two years, I have been consistently learning and applying frontend concepts through personal projects.
+              I am a self-taught Full-Stack Developer with a strong foundation in HTML, CSS, and JavaScript. I build applications with React and Next.js, and I have spent the past two years learning by designing, building, and shipping my own projects.
               </p>
               <p>
-              I focus on writing clean, readable code and building responsive, user-friendly interfaces. Through my projects, I have practiced core frontend skills such as component-based development, state management, and DOM manipulation.
+              On the frontend, I focus on clean, readable code and responsive, user-friendly interfaces built from reusable components. On the backend, I have worked with Next.js API routes, user authentication with Kinde, and Appwrite as a cloud backend and database.
               </p>
               <p>
-              I have built and deployed several frontend projects, which are available on GitHub, and I am continuously improving my skills by learning best practices and modern workflows.
+              My projects connect to real data through third-party APIs such as TMDB, Open-Meteo, and DummyJSON, and they are deployed on Vercel and GitHub Pages. All of them are available on GitHub.
               </p>
               <p>
-              I am currently seeking an entry-level or junior front-end developer role where I can grow professionally, gain real-world experience, and contribute to a collaborative team.
+              I am currently seeking an entry-level or junior full-stack developer role where I can grow professionally, gain real-world experience, and contribute to a collaborative team.
               </p>
             </div>
           </div>

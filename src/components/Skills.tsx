@@ -12,7 +12,7 @@ const Skills = () => {
             Technologies & Expertise
           </h2>
           <p className="section-subtitle mx-auto">
-            A comprehensive toolkit refined through years of hands-on experience
+            The tools I use to build complete web applications, from the interface to the API
           </p>
         </div>
 
@@ -26,20 +26,14 @@ const Skills = () => {
                 <span className="w-2 h-2 rounded-full bg-primary" />
                 {category.title}
               </h3>
-              <div className="space-y-4">
+              <div className="flex flex-wrap gap-2">
                 {category.skills.map((skill) => (
-                  <div key={skill.name}>
-                    <div className="flex justify-between text-sm mb-2">
-                      <span className="text-foreground font-medium">{skill.name}</span>
-                      <span className="text-muted-foreground">{skill.level}%</span>
-                    </div>
-                    <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full transition-all duration-1000 ease-out"
-                        style={{ width: `${skill.level}%` }}
-                      />
-                    </div>
-                  </div>
+                  <span
+                    key={skill}
+                    className="px-3 py-1.5 text-sm font-medium rounded-full bg-primary/10 text-foreground border border-primary/20"
+                  >
+                    {skill}
+                  </span>
                 ))}
               </div>
             </div>

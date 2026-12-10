@@ -16,38 +16,38 @@ export interface Project {
 export const projects: Project[] = [
   {
     title: "E-Commerce Platform",
-    description: "A full-featured e-commerce solution with cart management, payment integration, and admin dashboard. Built with performance and scalability in mind.",
+    description: "A multi-page online store with product categories, search, product details, a shopping cart, and favorites. Product data is loaded from the DummyJSON API, cart and favorites state is shared through React Context, and page transitions are animated with Framer Motion.",
     image: ecommerceImage,
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Stripe", "PostgreSQL"],
+    tech: ["React", "React Router", "Framer Motion", "Swiper", "Context API", "DummyJSON API"],
     liveUrl: "https://zaynab-abdallah.github.io/ecommerce-react-app/",
     githubUrl: "https://github.com/zaynab-abdallah/ecommerce-react-app",
     featured: true
   },
   {
-    title: "doctor appointment app",
-    description: "A doctor appointment app built with Next.js, TypeScript, Tailwind CSS, and Kinde. It allows you to book appointments with doctors and view their availability.",
+    title: "Doctor Appointment App",
+    description: "A doctor booking app built with the Next.js App Router. Users sign in with Kinde, browse doctors by specialty, pick a date and time slot, and submit bookings through a Next.js API route, then review their appointments on a personal bookings page.",
     image: appointmentImage,
-    tech: ["React", "D3.js", "next.js", "Node.js", "kinde"],
+    tech: ["Next.js", "React", "Tailwind CSS", "shadcn/ui", "Kinde Auth"],
     liveUrl: "https://doctor-appointment-urdw.vercel.app/",
     githubUrl: "https://github.com/zaynab-abdallah/doctor-appointment-",
     featured: true
   },
   {
-    title: "weather app",
-    description: "A weather app built with Next.js, TypeScript, Tailwind CSS, and Firebase. It allows you to search for weather and view their details.",
+    title: "Weather App",
+    description: "A weather app built with vanilla JavaScript that shows current conditions plus hourly and daily forecasts from the Open-Meteo API. It supports geolocation, unit switching, saved favorite cities, and side-by-side city comparison, and can be installed as a progressive web app.",
     image: weatherImage,
-    tech: ["React", "Redux Toolkit", "Firebase", "Framer Motion"],
+    tech: ["HTML", "CSS", "JavaScript", "Open-Meteo API", "PWA"],
     liveUrl: "https://zaynab-abdallah.github.io/weather-app-main/",
     githubUrl: "https://github.com/zaynab-abdallah/weather-app-main",
     featured: true
   },
   {
-    title: "movies app",
-    description: "A movie app built with Next.js, TypeScript, Tailwind CSS, and MDX. It allows you to search for movies and view their details.",
+    title: "Movies App",
+    description: "A movie discovery app for searching films and browsing popular titles using the TMDB API. Search activity can be recorded in an Appwrite database to surface trending movies. Built with React, Vite, and Tailwind CSS.",
     image: moviesImage,
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "MDX"],
+    tech: ["React", "Vite", "Tailwind CSS", "TMDB API", "Appwrite"],
     liveUrl: "https://zaynab-abdallah.github.io/Movies/",
-    githubUrl: "https://github.com/zaynab-abdallah/Movies/settings/pages",
+    githubUrl: "https://github.com/zaynab-abdallah/Movies",
     featured: true
   }
 ];

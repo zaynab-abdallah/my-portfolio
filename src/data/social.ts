@@ -8,19 +8,17 @@ export interface SocialLink {
 
 /**
  * Icon links shown in the Hero and Footer.
- * Values preserved exactly from the original components
- * (placeholder URLs are tracked for correction in T1.2).
  */
 export const socialLinks: SocialLink[] = [
   {
     icon: Github,
     label: "GitHub",
-    href: "https://github.com"
+    href: "https://github.com/zaynab-abdallah"
   },
   {
     icon: Linkedin,
     label: "LinkedIn",
-    href: "https://linkedin.com"
+    href: "https://www.linkedin.com/in/zaynab-abdallah-shaltout-327235353/"
   },
   {
     icon: Mail,

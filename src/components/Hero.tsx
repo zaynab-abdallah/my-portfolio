@@ -121,7 +121,7 @@ const Hero = () => {
           <p className="text-xl md:text-2xl lg:text-3xl text-muted-foreground font-light mb-6">
             {nameTypingComplete && (
               <TypingEffect 
-                text="Front-End Developer | React & Next.js" 
+                text="Full-Stack Developer | React & Next.js"
                 speed={80}
               />
             )}
@@ -129,8 +129,9 @@ const Hero = () => {
 
           {/* Description */}
           <p className="opacity-0 animate-fade-in-up animation-delay-300 text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            I craft performant, accessible, and beautifully designed web applications. 
-            Passionate about clean code, modern tooling, and creating exceptional user experiences.
+            I build complete web applications, from responsive React and Next.js interfaces
+            to API routes, authentication, and cloud backend services. I care about clean code
+            and products that are simple and pleasant to use.
           </p>
 
           {/* CTAs */}

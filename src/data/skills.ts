@@ -1,52 +1,61 @@
-export interface Skill {
-  name: string;
-  level: number;
-}
-
+/**
+ * Technologies grouped by area. Only technologies used in published
+ * projects are listed; no proficiency levels are claimed.
+ */
 export interface SkillCategory {
   title: string;
-  skills: Skill[];
+  skills: string[];
 }
 
 export const skillCategories: SkillCategory[] = [
   {
-    title: "Core Technologies",
+    title: "Frontend Development",
     skills: [
-      { name: "React", level: 95 },
-      { name: "Next.js", level: 90 },
-      { name: "TypeScript", level: 90 },
-      { name: "JavaScript (ES6+)", level: 95 },
-      { name: "HTML5 / CSS3", level: 95 },
+      "HTML5 / CSS3",
+      "JavaScript (ES6+)",
+      "React",
+      "Responsive Design",
+      "Next.js (App Router)",
+      "Tailwind CSS",
+      "React Router",
+      "Context API",
+      "Framer Motion",
+      "TypeScript",
     ]
   },
   {
-    title: "UI & Styling",
+    title: "Backend Development",
     skills: [
-      { name: "Tailwind CSS", level: 95 },
-      { name: "Styled Components", level: 85 },
-      { name: "Framer Motion", level: 80 },
-      { name: "Figma to Code", level: 85 },
-      { name: "Responsive Design", level: 95 },
+      "Next.js API Routes",
+      "Authentication (Kinde Auth)",
+      "Appwrite (Backend-as-a-Service)",
     ]
   },
   {
-    title: "Engineering Practices",
+    title: "Databases",
     skills: [
-      { name: "Testing (Jest, RTL)", level: 85 },
-      { name: "CI/CD", level: 80 },
-      { name: "Performance Optimization", level: 85 },
-      { name: "Accessibility (a11y)", level: 85 },
-      { name: "Code Review", level: 90 },
+      "Appwrite Databases",
+      "Browser Storage (localStorage)",
     ]
   },
   {
-    title: "Tools & Ecosystem",
+    title: "APIs & Integrations",
     skills: [
-      { name: "Git / GitHub", level: 95 },
-      { name: "VS Code", level: 95 },
-      { name: "Vite / Webpack", level: 85 },
-      { name: "REST APIs / GraphQL", level: 85 },
-      { name: "Vercel / Netlify", level: 90 },
+      "REST APIs (Fetch)",
+      "TMDB API",
+      "Open-Meteo API",
+      "DummyJSON API",
+    ]
+  },
+  {
+    title: "Tools & Technologies",
+    skills: [
+      "Git / GitHub",
+      "Vite",
+      "Vercel",
+      "GitHub Pages / GitHub Actions",
+      "shadcn/ui",
+      "Progressive Web Apps (PWA)",
     ]
   }
 ];
