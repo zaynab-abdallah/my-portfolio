@@ -1,8 +1,9 @@
-import { useState, type CSSProperties, type ElementType, type ReactNode } from "react";
+import { useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 import { useInView } from "@/hooks/use-in-view";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
-export interface RevealProps {
+/** Other attributes (id, aria-labelledby, …) are passed through to the rendered element. */
+export interface RevealProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "style"> {
   children: ReactNode;
   /** Element to render, e.g. "section" or "li". Default "div". */
   as?: ElementType;
@@ -39,17 +40,18 @@ export function Reveal({
   duration = 600,
   y = 16,
   once = true,
+  ...rest
 }: RevealProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [ref, inView] = useInView<HTMLElement>({ once });
   // Keyboard safety net: if focus moves inside before the element has scrolled
-  // into view, reveal it so a focused control is never invisible.
-  const [hasFocusWithin, setHasFocusWithin] = useState(false);
-  const visible = inView || hasFocusWithin;
+  // into view, reveal it at once (no fade) so a focused control is never invisible.
+  const [revealedByFocus, setRevealedByFocus] = useState(false);
+  const visible = inView || revealedByFocus;
 
   if (prefersReducedMotion) {
     return (
-      <Component ref={ref} className={className}>
+      <Component ref={ref} className={className} {...rest}>
         {children}
       </Component>
     );
@@ -58,15 +60,18 @@ export function Reveal({
   const style: CSSProperties = {
     opacity: visible ? 1 : 0,
     transform: visible ? "none" : `translate3d(0, ${y}px, 0)`,
-    transition: `opacity ${duration}ms ${EASE} ${delay}ms, transform ${duration}ms ${EASE} ${delay}ms`,
+    transition: revealedByFocus
+      ? "none"
+      : `opacity ${duration}ms ${EASE} ${delay}ms, transform ${duration}ms ${EASE} ${delay}ms`,
   };
 
   return (
     <Component
+      {...rest}
       ref={ref}
       className={className}
       style={style}
-      onFocusCapture={hasFocusWithin ? undefined : () => setHasFocusWithin(true)}
+      onFocusCapture={visible ? undefined : () => setRevealedByFocus(true)}
     >
       {children}
     </Component>

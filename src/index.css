@@ -119,8 +119,11 @@
     @apply border-border;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* Smooth in-page scrolling only for users who have not asked for reduced motion */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -291,7 +294,7 @@
 }
 
 .animate-fade-in-up {
-  animation: fade-in-up 0.6s ease-out forwards;
+  animation: fade-in-up var(--duration-slow) var(--ease-out) forwards;
 }
 
 .animate-fade-in {
@@ -319,3 +322,20 @@
 .animation-delay-300 { animation-delay: 0.3s; }
 .animation-delay-400 { animation-delay: 0.4s; }
 .animation-delay-500 { animation-delay: 0.5s; }
+
+/* Reduced motion: no keyframe animations; entrance animations end visible.
+   (Callers such as the Hero already skip them; this is the safety net.) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .animate-slide-in-left {
+    animation: none;
+    opacity: 1;
+  }
+
+  .animate-rotate-border,
+  .animate-float,
+  .animate-blink {
+    animation: none;
+  }
+}

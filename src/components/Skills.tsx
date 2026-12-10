@@ -1,5 +1,6 @@
 import { skillCategories } from "@/data/skills";
 import SectionHeader from "@/components/SectionHeader";
+import Reveal from "@/components/Reveal";
 import { Badge } from "@/components/ui/badge";
 
 const Skills = () => {
@@ -21,8 +22,9 @@ const Skills = () => {
           {skillCategories.map((category, index) => {
             const headingId = `skills-category-${index}`;
             return (
-              <div
+              <Reveal
                 key={category.title}
+                delay={Math.min(index, 4) * 60}
                 className={`surface p-6 lg:p-8 ${index === 0 ? "md:col-span-2" : ""}`}
               >
                 <h3 id={headingId} className="mb-5 text-lg font-semibold text-foreground">
@@ -35,7 +37,7 @@ const Skills = () => {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Reveal>
             );
           })}
         </div>

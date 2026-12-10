@@ -1,5 +1,6 @@
 import { Briefcase, Calendar } from "lucide-react";
 import SectionHeader from "@/components/SectionHeader";
+import Reveal from "@/components/Reveal";
 import { experiences } from "@/data/experience";
 
 const Experience = () => {
@@ -18,7 +19,7 @@ const Experience = () => {
             const titleId = `experience-role-${index}`;
             return (
               <li key={exp.role}>
-                <article aria-labelledby={titleId} className="surface p-6 md:p-8">
+                <Reveal as="article" aria-labelledby={titleId} className="surface p-6 md:p-8">
                   <h3 id={titleId} className="text-xl font-semibold text-foreground lg:text-2xl">
                     {exp.role}
                   </h3>
@@ -46,7 +47,7 @@ const Experience = () => {
                       </li>
                     ))}
                   </ul>
-                </article>
+                </Reveal>
               </li>
             );
           })}

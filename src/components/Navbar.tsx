@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ThemeToggle from "@/components/ThemeToggle";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 const MOBILE_MENU_ID = "mobile-menu";
@@ -76,35 +77,40 @@ const Navbar = () => {
           <img className="h-10 md:h-12 w-auto object-contain" src={`${import.meta.env.BASE_URL}logo.png`} alt="Zaynab Shaltout Logo" />
         </a>
 
-        {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <button
-              key={link.label}
-              onClick={() => scrollToSection(link.href)}
-              className={`text-sm text-muted-foreground hover:text-foreground transition-colors duration-base ease-out-soft relative group ${focusRing}`}
-            >
-              {link.label}
-              <span className="absolute -bottom-1 left-0 w-0 h-px bg-primary transition-[width] duration-base ease-out-soft motion-reduce:transition-none group-hover:w-full" />
-            </button>
-          ))}
-          <Button variant="brand" size="sm" onClick={() => scrollToSection("#contact")}>
-            Hire Me
-          </Button>
-        </div>
+        <div className="flex items-center gap-1 md:gap-4">
+          {/* Desktop nav */}
+          <div className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <button
+                key={link.label}
+                onClick={() => scrollToSection(link.href)}
+                className={`text-sm text-muted-foreground hover:text-foreground transition-colors duration-base ease-out-soft relative group ${focusRing}`}
+              >
+                {link.label}
+                <span className="absolute -bottom-1 left-0 w-0 h-px bg-primary transition-[width] duration-base ease-out-soft motion-reduce:transition-none group-hover:w-full" />
+              </button>
+            ))}
+            <Button variant="brand" size="sm" onClick={() => scrollToSection("#contact")}>
+              Hire Me
+            </Button>
+          </div>
 
-        {/* Mobile menu button (44px touch target; -mr keeps the icon aligned with the page edge) */}
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className={`md:hidden -mr-2.5 inline-flex h-11 w-11 items-center justify-center text-foreground ${focusRing}`}
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isMobileMenuOpen}
-          aria-controls={MOBILE_MENU_ID}
-        >
-          {isMobileMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
-        </button>
+          {/* Theme toggle: always visible (after "Hire Me" on desktop, before the menu button on mobile) */}
+          <ThemeToggle />
+
+          {/* Mobile menu button (44px touch target; -mr keeps the icon aligned with the page edge) */}
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className={`md:hidden -mr-2.5 inline-flex h-11 w-11 items-center justify-center text-foreground ${focusRing}`}
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls={MOBILE_MENU_ID}
+          >
+            {isMobileMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile menu */}

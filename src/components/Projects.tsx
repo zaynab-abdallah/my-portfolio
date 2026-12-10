@@ -2,6 +2,7 @@ import { ExternalLink, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import SectionHeader from "@/components/SectionHeader";
+import Reveal from "@/components/Reveal";
 import { projects } from "@/data/projects";
 
 const Projects = () => {
@@ -20,9 +21,11 @@ const Projects = () => {
           {projects.map((project, index) => {
             const titleId = `project-title-${index}`;
             return (
-              <article
+              <Reveal
+                as="article"
                 key={project.title}
                 aria-labelledby={titleId}
+                delay={(index % 2) * 80}
                 className="surface flex flex-col overflow-hidden"
               >
                 {/* Screenshot at its natural aspect ratio (never cropped) */}
@@ -71,7 +74,7 @@ const Projects = () => {
                     </Button>
                   </div>
                 </div>
-              </article>
+              </Reveal>
             );
           })}
         </div>

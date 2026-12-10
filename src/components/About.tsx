@@ -1,5 +1,6 @@
 import { Code, BookOpen, Zap, Heart } from "lucide-react";
 import SectionHeader from "@/components/SectionHeader";
+import Reveal from "@/components/Reveal";
 
 const About = () => {
   const highlights = [
@@ -37,7 +38,7 @@ const About = () => {
 
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Text: lead paragraph, then supporting paragraphs */}
-          <div className="max-w-xl space-y-5 lg:col-span-7">
+          <Reveal className="max-w-xl space-y-5 lg:col-span-7">
             <p className="text-lead text-foreground/90">
               I am a self-taught Full-Stack Developer with a strong foundation in HTML, CSS, and JavaScript. I build applications with React and Next.js, and I have spent the past two years learning by designing, building, and shipping my own projects.
             </p>
@@ -50,10 +51,10 @@ const About = () => {
             <p className="leading-relaxed text-muted-foreground">
               I am currently seeking an entry-level or junior full-stack developer role where I can grow professionally, gain real-world experience, and contribute to a collaborative team.
             </p>
-          </div>
+          </Reveal>
 
           {/* Highlights: one static panel, four rows (not interactive, so no hover lift) */}
-          <ul className="surface divide-y divide-border lg:col-span-5">
+          <Reveal as="ul" delay={100} className="surface divide-y divide-border lg:col-span-5">
             {highlights.map((item) => (
               <li key={item.title} className="flex gap-4 p-5 sm:p-6">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
@@ -65,7 +66,7 @@ const About = () => {
                 </div>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </div>
       </div>
     </section>

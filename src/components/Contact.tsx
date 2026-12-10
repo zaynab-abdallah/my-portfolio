@@ -1,6 +1,7 @@
 import { Download, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SectionHeader from "@/components/SectionHeader";
+import Reveal from "@/components/Reveal";
 import { contactInfo, type ContactInfoItem } from "@/data/social";
 
 // The "Send Email" button uses the same address as the Email item
@@ -51,7 +52,7 @@ const Contact = () => {
           description="I'm currently open to new opportunities. Whether you have a project in mind or just want to connect, feel free to reach out."
         />
 
-        <div className="surface mx-auto max-w-3xl p-6 md:p-8">
+        <Reveal className="surface mx-auto max-w-3xl p-6 md:p-8">
           {/* Contact details: one column on phones, two from md */}
           <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {contactInfo.map((item) => {
@@ -95,7 +96,7 @@ const Contact = () => {
               </a>
             </Button>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
