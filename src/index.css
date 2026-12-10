@@ -44,7 +44,6 @@
     /* Custom tokens */
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--highlight)));
     --gradient-card: linear-gradient(145deg, hsl(223 17% 10%), hsl(223 17% 7%));
-    --gradient-hero: linear-gradient(180deg, hsl(228 20% 7%) 0%, hsl(228 20% 4%) 100%);
     --shadow-glow: 0 0 40px hsl(var(--primary) / 0.15);
     --shadow-card: 0 4px 24px hsl(0 0% 0% / 0.2);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -106,7 +105,6 @@
 
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--highlight)));
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(240 12% 98%));
-    --gradient-hero: linear-gradient(180deg, hsl(60 9% 98%) 0%, hsl(240 12% 96%) 100%);
     --shadow-glow: 0 0 40px hsl(var(--primary) / 0.15);
     --shadow-card: 0 4px 24px hsl(220 20% 10% / 0.08);
     --shadow-soft: 0 1px 2px hsl(220 20% 10% / 0.06);
@@ -136,37 +134,11 @@
     @apply bg-clip-text text-transparent;
     background-image: var(--gradient-primary);
   }
-
-  .card-glass {
-    @apply bg-card/80 backdrop-blur-sm border border-border/50;
-    box-shadow: var(--shadow-card);
-  }
-
-  .glow-effect {
-    box-shadow: var(--shadow-glow);
-  }
-
-  .hover-lift {
-    @apply transition-all duration-300;
-  }
-
-  .hover-lift:hover {
-    @apply -translate-y-1;
-    box-shadow: var(--shadow-glow), var(--shadow-card);
-  }
 }
 
 @layer components {
   .section-container {
     @apply max-w-6xl mx-auto px-6 py-20 lg:py-28;
-  }
-
-  .section-title {
-    @apply text-3xl md:text-4xl font-bold mb-4 text-foreground;
-  }
-
-  .section-subtitle {
-    @apply text-muted-foreground text-lg mb-12 max-w-2xl;
   }
 
   /* ---- New shared classes (T2.3) — adopted section by section in T3 ---- */
@@ -228,93 +200,8 @@
   }
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slide-in-left {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes rotate-border {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(var(--float-distance, -10px));
-  }
-}
-
-@keyframes float-slow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-15px);
-  }
-}
-
-@keyframes float-fast {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes blink {
-  0%, 50% {
-    opacity: 1;
-  }
-  51%, 100% {
-    opacity: 0;
-  }
-}
-
 .animate-fade-in-up {
   animation: fade-in-up var(--duration-slow) var(--ease-out) forwards;
-}
-
-.animate-fade-in {
-  animation: fade-in 0.5s ease-out forwards;
-}
-
-.animate-slide-in-left {
-  animation: slide-in-left 0.5s ease-out forwards;
-}
-
-.animate-rotate-border {
-  animation: rotate-border 8s linear infinite;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-blink {
-  animation: blink 1s infinite;
 }
 
 .animation-delay-100 { animation-delay: 0.1s; }
@@ -323,19 +210,11 @@
 .animation-delay-400 { animation-delay: 0.4s; }
 .animation-delay-500 { animation-delay: 0.5s; }
 
-/* Reduced motion: no keyframe animations; entrance animations end visible.
-   (Callers such as the Hero already skip them; this is the safety net.) */
+/* Reduced motion: no entrance animation; content ends visible.
+   (Callers such as the Hero already skip it; this is the safety net.) */
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up,
-  .animate-fade-in,
-  .animate-slide-in-left {
+  .animate-fade-in-up {
     animation: none;
     opacity: 1;
-  }
-
-  .animate-rotate-border,
-  .animate-float,
-  .animate-blink {
-    animation: none;
   }
 }
