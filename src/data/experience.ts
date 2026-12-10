@@ -18,8 +18,7 @@ export const experiences: ExperienceItem[] = [
       "Building a Next.js App Router application with API routes and Kinde authentication",
       "Integrating third-party REST APIs, including TMDB, Open-Meteo, and DummyJSON",
       "Using Appwrite as a backend service to store and query application data",
-      "Deploying projects to Vercel and GitHub Pages, with automated deploys via GitHub Actions",
-      "Seeking an entry-level role as a Junior Full-Stack Developer or a web development internship"
+      "Deploying projects to Vercel and GitHub Pages, with automated deploys via GitHub Actions"
     ]
   }
 ];

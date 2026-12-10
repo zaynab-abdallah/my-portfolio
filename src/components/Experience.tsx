@@ -1,69 +1,56 @@
-import { Calendar } from "lucide-react";
+import { Briefcase, Calendar } from "lucide-react";
+import SectionHeader from "@/components/SectionHeader";
 import { experiences } from "@/data/experience";
 
 const Experience = () => {
   return (
-    <section id="experience" className="relative bg-secondary/30">
+    <section id="experience" aria-labelledby="experience-title" className="relative bg-secondary/30">
       <div className="section-container">
-        <div className="text-center mb-16">
-          <span className="text-primary text-sm font-semibold tracking-wider uppercase mb-4 block">
-            Experience
-          </span>
-          <h2 className="section-title mx-auto">
-            Professional Path
-          </h2>
-          <p className="section-subtitle mx-auto">
-            Continuous learning and skill development through personal projects and hands-on practice
-          </p>
-        </div>
+        <SectionHeader
+          id="experience-title"
+          eyebrow="Experience"
+          title="Professional Path"
+          description="Continuous learning and skill development through personal projects and hands-on practice"
+        />
 
-        <div className="max-w-3xl mx-auto">
-          {experiences.map((exp, index) => (
-            <div 
-              key={exp.role}
-              className="relative pl-8 pb-12 last:pb-0"
-            >
-              {/* Timeline line */}
-              {index !== experiences.length - 1 && (
-                <div className="absolute left-[11px] top-8 w-px h-full bg-border" />
-              )}
-              
-              {/* Timeline dot */}
-              <div className="absolute left-0 top-1 w-6 h-6 rounded-full bg-primary/20 border-2 border-primary flex items-center justify-center">
-                <div className="w-2 h-2 rounded-full bg-primary" />
-              </div>
-
-              <div className="card-glass rounded-xl p-6 lg:p-8 hover-lift">
-                <div className="flex flex-wrap items-center gap-4 mb-4">
-                  <h3 className="text-xl font-semibold text-foreground">
+        <ol className="mx-auto max-w-3xl space-y-6">
+          {experiences.map((exp, index) => {
+            const titleId = `experience-role-${index}`;
+            return (
+              <li key={exp.role}>
+                <article aria-labelledby={titleId} className="surface p-6 md:p-8">
+                  <h3 id={titleId} className="text-xl font-semibold text-foreground lg:text-2xl">
                     {exp.role}
                   </h3>
-                  <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary/10 text-primary">
-                    {exp.company}
-                  </span>
-                </div>
-                
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-                  <Calendar className="h-4 w-4" />
-                  {exp.period}
-                </div>
 
-                <p className="text-muted-foreground mb-4">
-                  {exp.description}
-                </p>
+                  {/* Context and period */}
+                  <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+                    <span className="inline-flex items-center gap-2">
+                      <Briefcase className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      {exp.company}
+                    </span>
+                    <span className="inline-flex items-center gap-2">
+                      <Calendar className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      {exp.period}
+                    </span>
+                  </p>
 
-                <ul className="space-y-2">
-                  {exp.highlights.map((highlight, i) => (
-                    <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                      {highlight}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
-        </div>
+                  <p className="mt-5 leading-relaxed text-muted-foreground">{exp.description}</p>
+
+                  {/* Highlights: two columns from md */}
+                  <ul className="mt-6 grid gap-3 md:grid-cols-2 md:gap-x-8">
+                    {exp.highlights.map((highlight) => (
+                      <li key={highlight} className="flex gap-3 text-sm leading-relaxed text-muted-foreground">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                        {highlight}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );
