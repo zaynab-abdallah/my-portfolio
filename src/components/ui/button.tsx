@@ -17,6 +17,12 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         hero: "bg-primary text-primary-foreground font-semibold hover:shadow-[0_0_30px_hsl(var(--primary)/0.4)] hover:-translate-y-0.5",
         heroOutline: "border-2 border-primary/50 bg-transparent text-primary hover:bg-primary/10 hover:border-primary font-semibold",
+        // T2.4 design-system variants (T2.3 tokens). They replace the base transition-all
+        // with color/shadow/transform only; the lift is skipped under reduced motion.
+        brand:
+          "bg-primary text-primary-foreground font-semibold shadow-soft transition-[color,background-color,border-color,box-shadow,transform] duration-base ease-out-soft hover:shadow-glow motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0",
+        brandOutline:
+          "border border-primary/40 bg-transparent text-primary font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-base ease-out-soft hover:border-primary/70 hover:bg-primary/10 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0",
       },
       size: {
         default: "h-10 px-4 py-2",
@@ -26,6 +32,11 @@ const buttonVariants = cva(
         icon: "h-10 w-10",
       },
     },
+    // T2.4: compound classes come after the size classes, so tailwind-merge drops the
+    // size's rounded-md/rounded-lg and these two variants use the T2.3 control radius.
+    compoundVariants: [
+      { variant: ["brand", "brandOutline"], className: "rounded-[var(--radius-control)]" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

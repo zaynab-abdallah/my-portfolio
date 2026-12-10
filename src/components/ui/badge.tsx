@@ -12,6 +12,10 @@ const badgeVariants = cva(
         secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
         outline: "text-foreground",
+        // T2.4 design-system variants (base already provides the pill radius).
+        tag: "border-primary/20 bg-primary/10 px-3 py-1 font-medium text-primary",
+        tagNeutral: "border-primary/20 bg-primary/10 px-3 py-1.5 text-sm font-medium text-foreground",
+        status: "gap-2 border-border bg-secondary/50 px-4 py-2 text-sm font-normal text-muted-foreground",
       },
     },
     defaultVariants: {
