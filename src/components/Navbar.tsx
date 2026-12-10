@@ -63,7 +63,7 @@ const Navbar = () => {
     <header
       className={`fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-base ease-out-soft ${headerSurface}`}
     >
-      <nav aria-label="Primary" className="max-w-6xl mx-auto px-6 h-16 md:h-20 flex items-center justify-between">
+      <nav aria-label="Primary" className="max-w-6xl mx-auto px-6 h-16 lg:h-20 flex items-center justify-between">
         {/* Logo */}
         <a
           href="#"
