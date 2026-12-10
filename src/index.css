@@ -48,6 +48,25 @@
     --shadow-glow: 0 0 40px hsl(var(--primary) / 0.15);
     --shadow-card: 0 4px 24px hsl(0 0% 0% / 0.2);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Layout tokens (fluid: ~390px -> ~1280px viewport) */
+    --content-max: 75rem;                                   /* 1200px */
+    --gutter: clamp(1.25rem, 0.92rem + 1.35vw, 2rem);       /* 20px -> 32px */
+    --section-y: clamp(4.5rem, 3.2rem + 5.4vw, 7.5rem);     /* 72px -> 120px */
+
+    /* Radius tokens (--radius itself is unchanged) */
+    --radius-card: calc(var(--radius) + 4px);               /* 16px */
+    --radius-control: var(--radius);                        /* 12px */
+
+    /* Shadow tokens (dark: subtle, borders carry most of the separation) */
+    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.3);
+    --shadow-card-hover: 0 12px 32px -8px hsl(0 0% 0% / 0.55);
+
+    /* Motion tokens */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 150ms;
+    --duration-base: 250ms;
+    --duration-slow: 600ms;
   }
 
   /* Light theme (applied via the .light class) */
@@ -90,6 +109,8 @@
     --gradient-hero: linear-gradient(180deg, hsl(60 9% 98%) 0%, hsl(240 12% 96%) 100%);
     --shadow-glow: 0 0 40px hsl(var(--primary) / 0.15);
     --shadow-card: 0 4px 24px hsl(220 20% 10% / 0.08);
+    --shadow-soft: 0 1px 2px hsl(220 20% 10% / 0.06);
+    --shadow-card-hover: 0 12px 32px -8px hsl(220 20% 10% / 0.16);
   }
 }
 
@@ -143,6 +164,52 @@
 
   .section-subtitle {
     @apply text-muted-foreground text-lg mb-12 max-w-2xl;
+  }
+
+  /* ---- New shared classes (T2.3) — adopted section by section in T3 ---- */
+
+  /* Section wrapper: centered content width, fluid gutters and vertical rhythm */
+  .section-shell {
+    width: 100%;
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    padding-block: var(--section-y);
+  }
+
+  /* Static card surface: solid card background, hairline border, no blur */
+  .surface {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Interactive card: combine with .surface. Animates only transform,
+     shadow and border colour (never transition-all). */
+  .surface-interactive {
+    transition-property: transform, box-shadow, border-color;
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* Lift only on devices with a real hover, so touch taps never stick */
+  @media (hover: hover) {
+    .surface-interactive:hover {
+      border-color: hsl(var(--primary) / 0.35);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Reduced motion: keep the colour/shadow feedback, drop the movement */
+  @media (prefers-reduced-motion: reduce) {
+    .surface-interactive {
+      transition-property: box-shadow, border-color;
+    }
+    .surface-interactive:hover {
+      transform: none;
+    }
   }
 }
 

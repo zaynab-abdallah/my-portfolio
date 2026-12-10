@@ -79,6 +79,34 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // T2.3 named radii (new names only; defaults above are unchanged)
+        card: "var(--radius-card)",
+        control: "var(--radius-control)",
+        pill: "9999px",
+      },
+      // T2.3 layout tokens
+      spacing: {
+        section: "var(--section-y)",
+        gutter: "var(--gutter)",
+      },
+      maxWidth: {
+        content: "var(--content-max)",
+      },
+      // T2.3 shadow tokens (theme-aware via CSS variables)
+      boxShadow: {
+        soft: "var(--shadow-soft)",
+        card: "var(--shadow-card)",
+        "card-hover": "var(--shadow-card-hover)",
+        glow: "var(--shadow-glow)",
+      },
+      // T2.3 motion tokens
+      transitionTimingFunction: {
+        "out-soft": "var(--ease-out)",
+      },
+      transitionDuration: {
+        fast: "var(--duration-fast)",
+        base: "var(--duration-base)",
+        slow: "var(--duration-slow)",
       },
       keyframes: {
         "accordion-down": {
