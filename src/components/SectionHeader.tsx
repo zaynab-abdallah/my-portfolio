@@ -14,6 +14,8 @@ export interface SectionHeaderProps {
   /** Placed on the heading element, so the section can use aria-labelledby={id}. */
   id?: string;
   className?: string;
+  /** Controlled reveal (see Reveal's `show`); omit to reveal on its own when scrolled into view. */
+  show?: boolean;
 }
 
 /**
@@ -29,18 +31,25 @@ export function SectionHeader({
   as: Heading = "h2",
   id,
   className,
+  show,
 }: SectionHeaderProps) {
   const centered = align === "center";
 
   return (
     <Reveal
       as="header"
+      show={show}
       className={cn("mb-12 md:mb-16", centered ? "mx-auto max-w-3xl text-center" : "max-w-2xl", className)}
     >
       <p className="mb-4 font-mono text-eyebrow uppercase text-primary">{eyebrow}</p>
-      <Heading id={id} className="text-balance text-h2 font-semibold text-foreground">
+      <Heading id={id} className="text-balance font-display text-h2 font-semibold text-foreground">
         {title}
       </Heading>
+      {/* Decorative gradient underline (static; fades in with the header) */}
+      <span
+        aria-hidden="true"
+        className={`mt-5 block h-1 w-12 rounded-pill bg-gradient-to-r from-primary to-highlight${centered ? " mx-auto" : ""}`}
+      />
       {description && (
         // Plain string on purpose: cn/tailwind-merge would treat text-lead (custom font size)
         // and text-muted-foreground as conflicting and drop text-lead.

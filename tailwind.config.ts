@@ -16,6 +16,8 @@ export default {
       fontFamily: {
         sans: ["Geist", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
         mono: ['"Geist Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        // Display serif for large headings (Hero, section titles)
+        display: ["Fraunces", "Georgia", "Cambria", '"Times New Roman"', "serif"],
       },
       // Fluid type scale (min at ~390px viewport, max at ~1280px).
       fontSize: {
@@ -59,6 +61,10 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        data: {
+          DEFAULT: "hsl(var(--data))",
+          foreground: "hsl(var(--data-foreground))",
         },
         highlight: {
           DEFAULT: "hsl(var(--highlight))",

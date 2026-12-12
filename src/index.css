@@ -3,50 +3,64 @@
 @tailwind utilities;
 
 @layer base {
-  /* Dark theme (default) */
+  /* Palette "Full Stack": one colour per layer of the stack.
+     Interface = violet (primary), API = cyan (highlight), Data = amber (data).
+     All text colours pass WCAG AA on both the background and card surfaces. */
+
+  /* Dark theme (default): ink indigo, glowing layers */
   :root,
   .dark {
     color-scheme: dark;
 
-    --background: 228 20% 5%;            /* #0A0B0F */
-    --foreground: 220 9% 94%;            /* #EDEEF0 */
+    --background: 234 29% 6%;            /* #0B0C14 ink indigo */
+    --foreground: 240 27% 94%;           /* #ECECF4 */
 
-    --card: 223 17% 8%;                  /* #111318 */
-    --card-foreground: 220 9% 94%;
+    --card: 235 26% 10%;                 /* #12131F */
+    --card-foreground: 240 27% 94%;
 
-    --popover: 223 17% 8%;
-    --popover-foreground: 220 9% 94%;
+    --popover: 235 26% 10%;
+    --popover-foreground: 240 27% 94%;
 
-    --primary: 246 100% 75%;             /* #8B7DFF indigo/violet */
-    --primary-foreground: 228 20% 5%;
+    --primary: 247 100% 74%;             /* #8B7BFF violet: Interface */
+    --primary-foreground: 234 29% 6%;
 
-    --secondary: 222 16% 12%;            /* #1A1D24 */
-    --secondary-foreground: 220 9% 94%;
+    --secondary: 235 22% 14%;            /* #1B1C2B */
+    --secondary-foreground: 240 27% 94%;
 
-    --muted: 222 16% 12%;
-    --muted-foreground: 214 8% 60%;      /* #9198A1 */
+    --muted: 235 22% 14%;
+    --muted-foreground: 235 14% 66%;     /* #9EA0B5 */
 
-    --accent: 245 31% 15%;               /* #1D1B33 subtle hover surface */
-    --accent-foreground: 220 9% 94%;
+    --accent: 248 35% 17%;               /* #221F3B subtle hover surface */
+    --accent-foreground: 240 27% 94%;
 
-    --highlight: 172 66% 50%;            /* #2DD4BF teal */
-    --highlight-foreground: 228 20% 5%;
+    --highlight: 191 79% 56%;            /* #38C8E8 cyan: API */
+    --highlight-foreground: 234 29% 6%;
+
+    --data: 37 90% 61%;                  /* #F5B142 amber: Data */
+    --data-foreground: 234 29% 6%;
 
     --destructive: 0 84% 63%;            /* #F05252 */
-    --destructive-foreground: 228 20% 5%;
+    --destructive-foreground: 234 29% 6%;
 
-    --border: 222 15% 17%;               /* #262A33 */
-    --input: 222 15% 17%;
-    --ring: 246 100% 75%;
+    --border: 235 20% 19%;               /* #272939 */
+    --input: 235 20% 19%;
+    --ring: 247 100% 74%;
 
     --radius: 0.75rem;
 
     /* Custom tokens */
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--highlight)));
-    --gradient-card: linear-gradient(145deg, hsl(223 17% 10%), hsl(223 17% 7%));
-    --shadow-glow: 0 0 40px hsl(var(--primary) / 0.15);
-    --shadow-card: 0 4px 24px hsl(0 0% 0% / 0.2);
+    --gradient-stack: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--highlight)), hsl(var(--data)));
+    --gradient-card: linear-gradient(145deg, hsl(235 26% 12%), hsl(235 26% 8%));
+    --shadow-glow: 0 0 48px hsl(var(--primary) / 0.22);
+    --shadow-card: 0 4px 24px hsl(240 40% 2% / 0.35);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Page backdrop: fine dot grid + soft coloured light from the three layers */
+    --texture-dot: hsl(240 27% 94% / 0.05);
+    --backdrop-glow-1: hsl(247 100% 66% / 0.16);
+    --backdrop-glow-2: hsl(191 90% 50% / 0.09);
+    --backdrop-glow-3: hsl(37 95% 55% / 0.06);
 
     /* Layout tokens (fluid: ~390px -> ~1280px viewport) */
     --content-max: 75rem;                                   /* 1200px */
@@ -58,8 +72,8 @@
     --radius-control: var(--radius);                        /* 12px */
 
     /* Shadow tokens (dark: subtle, borders carry most of the separation) */
-    --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.3);
-    --shadow-card-hover: 0 12px 32px -8px hsl(0 0% 0% / 0.55);
+    --shadow-soft: 0 1px 2px hsl(240 40% 2% / 0.4);
+    --shadow-card-hover: 0 16px 40px -12px hsl(240 40% 2% / 0.7), 0 0 0 1px hsl(var(--primary) / 0.12);
 
     /* Motion tokens */
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -68,47 +82,59 @@
     --duration-slow: 600ms;
   }
 
-  /* Light theme (applied via the .light class) */
+  /* Light theme: "drafting paper". Cool paper with a fine blueprint grid, pastel light,
+     deep ink type, crisp white surfaces with violet-tinted shadows.
+     (Type settings are identical in both themes, so switching never reflows the page.) */
   .light {
     color-scheme: light;
 
-    --background: 60 9% 98%;             /* #FAFAF9 */
-    --foreground: 220 17% 7%;            /* #0F1115 */
+    --background: 240 33% 98%;           /* #F7F7FB cool paper */
+    --foreground: 236 30% 12%;           /* #151627 ink */
 
     --card: 0 0% 100%;                   /* #FFFFFF */
-    --card-foreground: 220 17% 7%;
+    --card-foreground: 236 30% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 17% 7%;
+    --popover-foreground: 236 30% 12%;
 
-    --primary: 245 100% 65%;             /* #5B4BFF */
+    --primary: 249 72% 57%;              /* #5B45E0 violet: Interface */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 12% 95%;            /* #F1F1F4 */
-    --secondary-foreground: 220 17% 7%;
+    --secondary: 240 30% 95%;            /* #EEEEF8 */
+    --secondary-foreground: 236 30% 12%;
 
-    --muted: 240 12% 95%;
-    --muted-foreground: 218 8% 39%;      /* #5B616B */
+    --muted: 240 30% 95%;
+    --muted-foreground: 235 14% 38%;     /* #535671 */
 
-    --accent: 246 100% 96%;              /* #EEECFF */
-    --accent-foreground: 220 17% 7%;
+    --accent: 248 100% 96%;              /* #EEEBFF */
+    --accent-foreground: 236 30% 12%;
 
-    --highlight: 175 77% 26%;            /* #0F766E */
+    --highlight: 193 82% 31%;            /* #0E7490 cyan: API */
     --highlight-foreground: 0 0% 100%;
+
+    --data: 26 90% 37%;                  /* #B45309 amber: Data */
+    --data-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;            /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 10% 90%;               /* #E4E4E9 */
-    --input: 240 10% 90%;
-    --ring: 245 100% 65%;
+    --border: 238 25% 89%;               /* #DCDDEC */
+    --input: 238 25% 89%;
+    --ring: 249 72% 57%;
 
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--highlight)));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(240 12% 98%));
-    --shadow-glow: 0 0 40px hsl(var(--primary) / 0.15);
-    --shadow-card: 0 4px 24px hsl(220 20% 10% / 0.08);
-    --shadow-soft: 0 1px 2px hsl(220 20% 10% / 0.06);
-    --shadow-card-hover: 0 12px 32px -8px hsl(220 20% 10% / 0.16);
+    --gradient-stack: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--highlight)), hsl(var(--data)));
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(240 33% 98%));
+    --shadow-glow: 0 18px 48px -12px hsl(249 72% 57% / 0.35);
+    --shadow-card: 0 1px 2px hsl(236 30% 12% / 0.05), 0 12px 32px -16px hsl(249 60% 35% / 0.18);
+    --shadow-soft: 0 1px 2px hsl(236 30% 12% / 0.06);
+    --shadow-card-hover: 0 2px 4px hsl(236 30% 12% / 0.05), 0 24px 48px -18px hsl(249 60% 35% / 0.32);
+
+    --texture-dot: hsl(236 30% 12% / 0.06);
+    --texture-line: hsl(249 60% 45% / 0.055);
+    --backdrop-glow-1: hsl(249 95% 70% / 0.18);
+    --backdrop-glow-2: hsl(191 85% 55% / 0.14);
+    --backdrop-glow-3: hsl(37 95% 60% / 0.14);
   }
 }
 
@@ -126,6 +152,41 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Fine dot grid over the whole page; static, so no motion concerns */
+    background-image: radial-gradient(var(--texture-dot) 1px, transparent 1.25px);
+    background-size: 22px 22px;
+  }
+
+  /* Light theme: blueprint grid (hairlines every 32px) instead of dots */
+  .light body {
+    background-image:
+      linear-gradient(var(--texture-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--texture-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Coloured light from the three layers, fixed behind all content (static; one painted layer) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60vw 50vh at 85% 0%, var(--backdrop-glow-1), transparent 70%),
+      radial-gradient(50vw 45vh at 0% 45%, var(--backdrop-glow-2), transparent 70%),
+      radial-gradient(55vw 40vh at 70% 100%, var(--backdrop-glow-3), transparent 70%);
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  /* Display serif: tuned optical size and slightly softer weight for large headings */
+  .font-display {
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 50, "WONK" 0;
   }
 }
 
@@ -186,6 +247,17 @@
       transform: none;
     }
   }
+
+  /* Media inside an interactive card: slight zoom on card hover.
+     Its parent must clip (overflow-hidden). Hover devices only; no zoom under reduced motion. */
+  .zoom-media {
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .surface-interactive:hover .zoom-media {
+      transform: scale(1.03);
+    }
+  }
 }
 
 /* Animations */
@@ -210,11 +282,691 @@
 .animation-delay-400 { animation-delay: 0.4s; }
 .animation-delay-500 { animation-delay: 0.5s; }
 
-/* Reduced motion: no entrance animation; content ends visible.
-   (Callers such as the Hero already skip it; this is the safety net.) */
+/* Hero background glow: slow, gentle drift and breathe.
+   Uses the individual translate/scale properties so it adds to (never replaces)
+   the element's Tailwind transform. Only runs when the user has not asked for reduced motion. */
+@keyframes glow-drift {
+  0%, 100% {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    translate: -32px 24px;
+    scale: 1.08;
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow-drift {
+    animation: glow-drift 14s ease-in-out infinite;
+  }
+}
+
+/* ---- Hero entrance: text from the left, portrait from the right ----
+   fill-mode "both" holds the start state during the delay, so no opacity-0 class is needed. */
+@keyframes enter-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-48px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes enter-right {
+  from {
+    opacity: 0;
+    transform: translate3d(64px, 0, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes underline-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.animate-enter-left {
+  animation: enter-left 800ms var(--ease-out) both;
+}
+
+.animate-enter-right {
+  animation: enter-right 1000ms var(--ease-out) both;
+}
+
+.animate-underline-draw {
+  transform-origin: left center;
+  animation: underline-draw 900ms var(--ease-out) both;
+}
+
+.animation-delay-600 { animation-delay: 0.6s; }
+.animation-delay-700 { animation-delay: 0.7s; }
+.animation-delay-900 { animation-delay: 0.9s; }
+
+/* ---- Tones: one hue per skill area / project, coordinated around the violet–teal palette.
+   Components set --h (hue) inline; lightness adapts to the theme so tones stay legible. ---- */
+:root,
+.dark {
+  --tone-s: 85%;
+  --tone-l: 70%;
+}
+
+.light {
+  --tone-s: 70%;
+  --tone-l: 40%;
+}
+
+.tone {
+  --tone: hsl(var(--h, 250) var(--tone-s) var(--tone-l));
+}
+
+/* Tones are for graphics (dots, bars, icons, borders), never for text: at equal lightness
+   teal/cyan are much brighter than violet, so tone-coloured text would fail contrast. */
+.tone-soft {
+  background-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.15);
+}
+
+/* Skill chip: tinted pill with a tone dot; lifts and glows in its tone on hover */
+.skill-chip {
+  border: 1px solid hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.3);
+  background-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.08);
+  transition-property: transform, border-color, box-shadow, background-color;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) {
+  .skill-chip:hover {
+    border-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.7);
+    background-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.14);
+    box-shadow: 0 10px 24px -14px hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.9);
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-chip-in {
+  animation: chip-in 450ms var(--ease-out) both;
+}
+
+/* ---- Project card: details panel that expands below the preview ----
+   grid-template-rows 0fr -> 1fr animates to the content's natural height.
+   visibility hides the closed panel from keyboard and screen readers, and switches
+   only after the closing animation has finished. */
+.expand-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 500ms var(--ease-out),
+    opacity 250ms ease,
+    visibility 0s linear 500ms;
+}
+
+.expand-panel > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.expand-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 500ms var(--ease-out),
+    opacity 400ms ease 120ms,
+    visibility 0s;
+}
+
+/* Grid/flex child placed by CSS order per breakpoint (Projects: tiles + details row).
+   Components set --o / --o-md / --o-lg inline; breakpoints match Tailwind's md / lg. */
+.grid-order {
+  order: var(--o, 0);
+}
+
+@media (min-width: 768px) {
+  .grid-order {
+    order: var(--o-md, var(--o, 0));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-order {
+    order: var(--o-lg, var(--o-md, var(--o, 0)));
+  }
+}
+
+/* ---- Experience timeline: the line draws with scroll (--progress 0..1, set by the component) ---- */
+.timeline-progress {
+  transform-origin: top center;
+  transform: scaleY(var(--progress, 0));
+}
+
+.timeline-node {
+  opacity: 0;
+  transform: translate3d(-16px, 0, 0);
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+}
+
+.timeline-node[data-reached="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.timeline-dot {
+  transition:
+    background-color 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+
+.timeline-node[data-reached="true"] .timeline-dot {
+  background-color: hsl(var(--primary));
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
+  transform: scale(1.1);
+}
+
+/* Reduced motion: no entrance or expand animation; content ends visible and the line is fully drawn.
+   (Components also skip these classes under reduced motion; this is the safety net.) */
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up {
+  .animate-fade-in-up,
+  .animate-enter-left,
+  .animate-enter-right,
+  .animate-chip-in {
     animation: none;
     opacity: 1;
+  }
+  .animate-underline-draw {
+    animation: none;
+    transform: none;
+  }
+  .skill-chip,
+  .expand-panel,
+  .expand-panel[data-open="true"],
+  .timeline-node,
+  .timeline-dot {
+    transition: none;
+  }
+  .skill-chip:hover {
+    transform: none;
+  }
+  .timeline-progress {
+    transform: none;
+  }
+  .timeline-node {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =====================================================================
+   Hero stack (HeroStack.tsx): three glass layers in CSS 3D.
+   --rx / --rz (tilt and turn) and --spread (0..1, scroll) are set by the component.
+   One shared cycle: a request falls from the Interface to the Data layer,
+   the response climbs back; each layer lights up as it passes.
+   ===================================================================== */
+.stack-scene {
+  --rx: 54deg;
+  --rz: -42deg;
+  --spread: 0;
+  --gap: calc(112px + var(--spread) * 56px);
+  --cycle: 5.6s;
+  --cycle-start: 1.7s;
+  --px: -54px; /* the pipe stands beyond the layers' outer (leftmost) corner, clear of every layer */
+  --py: 8%;
+  --k: 1;     /* overall scale */
+  position: relative;
+  height: 560px;
+  perspective: 1700px;
+  perspective-origin: 50% 30%;
+}
+
+@media (max-width: 1023px) {
+  .stack-scene { --k: 0.86; height: 500px; }
+}
+@media (max-width: 639px) {
+  .stack-scene { --k: 0.68; height: 400px; }
+}
+
+.stack-stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  scale: var(--k);
+}
+
+.stack-rig {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 330px;
+  height: 220px;
+  margin: -110px 0 0 -165px;
+  transform-style: preserve-3d;
+  transform: translate(28px, 96px) rotateX(var(--rx)) rotateZ(var(--rz));
+}
+
+/* Ground: fading grid plane plus a soft shadow */
+.stack-floor {
+  position: absolute;
+  inset: -110px -130px;
+  transform: translateZ(-48px);
+  background-image:
+    linear-gradient(hsl(var(--primary) / 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--primary) / 0.22) 1px, transparent 1px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(closest-side, black 35%, transparent);
+  mask-image: radial-gradient(closest-side, black 35%, transparent);
+}
+.stack-floor::after {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, hsl(240 60% 2% / 0.7), transparent);
+}
+.light .stack-floor::after {
+  background: radial-gradient(closest-side, hsl(249 60% 35% / 0.28), transparent);
+}
+
+/* Layers */
+.stack-layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--i) * var(--gap)));
+  transition: translate 450ms var(--ease-out);
+}
+.stack-layer[data-layer="ui"] { --c: var(--primary); --ping: ping-ui; }
+.stack-layer[data-layer="api"] { --c: var(--highlight); --ping: ping-api; }
+.stack-layer[data-layer="data"] { --c: var(--data); --ping: ping-data; }
+
+.stack-plate {
+  position: absolute;
+  inset: 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  color: hsl(var(--foreground));
+  /* Tinted glass over a near-solid base, so lower layers do not show through as ghost text */
+  background: linear-gradient(150deg, hsl(var(--c) / 0.2), transparent 62%), hsl(var(--card) / 0.95);
+  border: 1px solid hsl(var(--c) / 0.6);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.08),
+    0 0 46px -12px hsl(var(--c) / 0.55);
+}
+.light .stack-plate {
+  background: linear-gradient(150deg, hsl(var(--c) / 0.12), transparent 62%), hsl(0 0% 100% / 0.96);
+  border-color: hsl(var(--c) / 0.5);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100%),
+    0 26px 44px -26px hsl(var(--c) / 0.6);
+}
+
+/* Glow that flashes when the request/response passes this layer */
+.stack-plate::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid hsl(var(--c));
+  box-shadow: 0 0 34px hsl(var(--c) / 0.55), inset 0 0 26px hsl(var(--c) / 0.22);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Thickness: the two edges that face the viewer */
+.stack-edge {
+  position: absolute;
+  background: linear-gradient(hsl(var(--c) / 0.55), hsl(var(--c) / 0.18));
+}
+.stack-edge-front {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+}
+.stack-edge-side {
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 100%;
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, hsl(var(--c) / 0.4), hsl(var(--c) / 0.12));
+}
+
+/* Layer content */
+.stack-tag {
+  font-family: theme("fontFamily.mono");
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--c));
+}
+.stack-ui-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  background: hsl(var(--foreground) / 0.05);
+}
+.stack-avatar {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 9999px;
+  object-fit: cover;
+  object-position: center 1%;
+  border: 2px solid hsl(var(--c));
+}
+.stack-chip {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--c) / 0.45);
+  background: hsl(var(--c) / 0.1);
+}
+.stack-route {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: hsl(var(--foreground) / 0.04);
+}
+.stack-method {
+  width: 40px;
+  flex: none;
+  font-weight: 700;
+  color: hsl(var(--c));
+}
+.stack-table {
+  position: relative;
+  min-width: 82px;
+  border: 1px solid hsl(var(--c) / 0.5);
+  border-radius: 7px;
+  overflow: hidden;
+  font-family: theme("fontFamily.mono");
+  font-size: 10px;
+  line-height: 1.7;
+}
+.stack-table > p { padding: 0 8px; }
+.stack-table > .stack-table-name {
+  font-weight: 700;
+  background: hsl(var(--c) / 0.2);
+}
+.stack-relation {
+  margin-top: 34px;
+  width: 26px;
+  border-top: 1.5px dashed hsl(var(--c) / 0.7);
+}
+
+/* The row/table the request touches: flashes with its layer */
+[data-hit]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: hsl(var(--c) / 0.22);
+  box-shadow: 0 0 0 1px hsl(var(--c) / 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Port: where the pipe meets each layer, joined to the layer's edge by a short connector */
+.stack-port {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 9999px;
+  border: 2px solid hsl(var(--c));
+  background: hsl(var(--c) / 0.2);
+}
+.stack-port::before {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 46px;
+  height: 2px;
+  margin-top: -1px;
+  background: hsl(var(--c) / 0.8);
+}
+.stack-port::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: inherit;
+  border: 2px solid hsl(var(--c));
+  opacity: 0;
+}
+
+/* Pipe: a vertical line standing through all three ports */
+.stack-pipe {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  width: 2px;
+  margin-left: -1px;
+  height: calc(var(--gap) * 2 + 64px);
+  transform-origin: top center;
+  transform: translateZ(calc(var(--gap) * 2 + 64px)) rotateX(-90deg);
+  background: linear-gradient(to bottom, transparent, hsl(var(--primary) / 0.8) 30%, hsl(var(--highlight) / 0.8) 65%, hsl(var(--data) / 0.9));
+}
+
+/* Request / response packets: glowing orbs that always face the viewer */
+.stack-packet {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  transform-style: preserve-3d;
+  opacity: 0;
+}
+.stack-packet > span {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1));
+}
+.stack-packet-request > span {
+  background: radial-gradient(circle, hsl(0 0% 100%) 0 25%, hsl(var(--primary)) 60%);
+  box-shadow: 0 0 18px 4px hsl(var(--primary) / 0.8);
+}
+.stack-packet-response > span {
+  background: radial-gradient(circle, hsl(0 0% 100%) 0 25%, hsl(var(--data)) 60%);
+  box-shadow: 0 0 18px 4px hsl(var(--data) / 0.8);
+}
+
+/* ---- Motion (only when the component allows it: data-motion="on") ---- */
+@keyframes layer-drop {
+  from { translate: 0 0 280px; opacity: 0; }
+  to { translate: 0 0 0; opacity: 1; }
+}
+@keyframes stack-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes packet-request {
+  0% { translate: 0 0 calc(var(--gap) * 2 + 64px); opacity: 0; }
+  5% { opacity: 1; }
+  14% { translate: 0 0 calc(var(--gap) * 2); }
+  26% { translate: 0 0 var(--gap); }
+  38% { translate: 0 0 0; opacity: 1; }
+  44%, 100% { translate: 0 0 0; opacity: 0; }
+}
+@keyframes packet-response {
+  0%, 46% { translate: 0 0 0; opacity: 0; }
+  50% { translate: 0 0 0; opacity: 1; }
+  62% { translate: 0 0 var(--gap); }
+  74% { translate: 0 0 calc(var(--gap) * 2); opacity: 1; }
+  86%, 100% { translate: 0 0 calc(var(--gap) * 2 + 64px); opacity: 0; }
+}
+@keyframes ping-ui {
+  0%, 7%, 22%, 67%, 82%, 100% { opacity: 0; }
+  14%, 74% { opacity: 1; }
+}
+@keyframes ping-api {
+  0%, 19%, 34%, 55%, 70%, 100% { opacity: 0; }
+  26%, 62% { opacity: 1; }
+}
+@keyframes ping-data {
+  0%, 31%, 58%, 100% { opacity: 0; }
+  38%, 50% { opacity: 1; }
+}
+
+.stack-scene[data-motion="on"] .stack-layer {
+  animation: layer-drop 1100ms var(--ease-out) backwards;
+  animation-delay: calc(250ms + var(--i) * 170ms);
+}
+.stack-scene[data-motion="on"] .stack-pipe {
+  animation: stack-fade-in 800ms ease 1.2s backwards;
+}
+.stack-scene[data-motion="on"] .stack-packet-request {
+  animation: packet-request var(--cycle) linear var(--cycle-start) infinite;
+}
+.stack-scene[data-motion="on"] .stack-packet-response {
+  animation: packet-response var(--cycle) linear var(--cycle-start) infinite;
+}
+.stack-scene[data-motion="on"] .stack-plate::after,
+.stack-scene[data-motion="on"] .stack-port::after,
+.stack-scene[data-motion="on"] [data-hit]::before {
+  animation: var(--ping) var(--cycle) ease-in-out var(--cycle-start) infinite;
+}
+/* Paused while the stack is off screen (same specificity as the rules above, and later, so it wins) */
+.stack-scene[data-motion="on"][data-active="false"] *,
+.stack-scene[data-motion="on"][data-active="false"] *::before,
+.stack-scene[data-motion="on"][data-active="false"] *::after {
+  animation-play-state: paused;
+}
+
+/* Hover a layer to lift it out of the stack (fine pointers only) */
+@media (hover: hover) and (pointer: fine) {
+  .stack-scene[data-motion="on"] .stack-layer:hover {
+    translate: 0 0 22px;
+  }
+}
+
+/* Reduced motion: static, assembled stack */
+@media (prefers-reduced-motion: reduce) {
+  .stack-layer,
+  .stack-pipe,
+  .stack-plate::after,
+  .stack-port::after,
+  [data-hit]::before {
+    animation: none !important;
+    transition: none;
+  }
+  .stack-packet {
+    display: none;
+  }
+}
+
+/* Theme switch (ThemeToggle.tsx): the new theme is revealed by a circular clip animated from
+   script; the default cross-fade is turned off so only the circle moves. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Hero background, light theme only: soft layered blush pink, lavender and pastel lilac.
+   Kept lightest behind the text column (left) so body copy keeps its contrast.
+   The dark theme does not show it, so its colours are unchanged. */
+.hero-wash {
+  display: none;
+}
+.light .hero-wash {
+  display: block;
+  background:
+    radial-gradient(48% 60% at 82% 18%, hsl(285 70% 86% / 0.75), transparent 70%),
+    radial-gradient(42% 55% at 62% 78%, hsl(340 85% 88% / 0.7), transparent 70%),
+    radial-gradient(40% 50% at 8% 12%, hsl(340 90% 92% / 0.75), transparent 70%),
+    radial-gradient(45% 55% at 20% 85%, hsl(262 80% 91% / 0.7), transparent 70%),
+    linear-gradient(135deg, hsl(330 70% 97%) 0%, hsl(270 60% 96%) 50%, hsl(290 55% 95%) 100%);
+}
+
+/* ---- About: statement lit word by word (ScrollFillText.tsx) ----
+   --p (0..1) is the scroll progress, --n the word count, --i the word's index.
+   Each word goes from dim to full over the stretch of progress that belongs to it. */
+.fill-word {
+  opacity: calc(0.22 + 0.78 * clamp(0, var(--p, 1) * (var(--n) + 3) - var(--i), 1));
+  transition: opacity 120ms linear;
+}
+.fill-word[data-accent="true"] {
+  color: hsl(var(--primary));
+}
+
+/* ---- Skills stack map ---- */
+/* Port where a band meets the pipe; glows while one of its skills is in focus */
+.skill-port {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 2px solid var(--tone);
+  background: hsl(var(--background));
+  transition: background-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+}
+.skill-port.is-active {
+  background: var(--tone);
+  box-shadow: 0 0 0 5px hsl(var(--h) var(--tone-s) var(--tone-l) / 0.2), 0 0 18px var(--tone);
+}
+
+/* Selected (pinned) skill */
+.skill-chip.is-selected {
+  border-color: var(--tone);
+  background-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.18);
+  box-shadow: 0 0 0 1px var(--tone), 0 10px 24px -14px var(--tone);
+}
+
+/* Project pills in the usage strip; lit pills take the colour of the skill's area */
+.usage-pill {
+  border-color: hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+  transition: opacity var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+.usage-pill.is-lit {
+  border-color: var(--tone);
+  background-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.16);
+  color: hsl(var(--foreground));
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill-word,
+  .skill-port,
+  .usage-pill {
+    transition: none;
+  }
+  .usage-pill.is-lit {
+    transform: none;
   }
 }

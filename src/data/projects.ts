@@ -3,15 +3,25 @@ import appointmentImage from "@/img/appointment.webp";
 import weatherImage from "@/img/weather.webp";
 import moviesImage from "@/img/movies.webp";
 
+/** One route of a project's API, shown on cards that have no screenshot. */
+export interface ApiEndpoint {
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  path: string;
+}
+
 export interface Project {
   title: string;
   description: string;
-  image: string;
+  /** Screenshot. Optional: projects without one (e.g. a backend API) get a text-based card. */
+  image?: string;
   /** Intrinsic size of the screenshot file, so the browser reserves the exact space before it loads. */
-  imageWidth: number;
-  imageHeight: number;
+  imageWidth?: number;
+  imageHeight?: number;
+  /** Key API routes, shown in place of a screenshot when there is none. */
+  endpoints?: ApiEndpoint[];
   tech: string[];
-  liveUrl: string;
+  /** Optional: the "Live Demo" button is shown only when there is a live URL. */
+  liveUrl?: string;
   githubUrl: string;
   featured: boolean;
 }
@@ -59,6 +69,21 @@ export const projects: Project[] = [
     tech: ["React", "Vite", "Tailwind CSS", "TMDB API", "Appwrite"],
     liveUrl: "https://zaynab-abdallah.github.io/Movies/",
     githubUrl: "https://github.com/zaynab-abdallah/Movies",
+    featured: true
+  },
+  {
+    title: "FastAPI Blog",
+    description: "A full-stack blog built with FastAPI and PostgreSQL. It provides a REST API for posts and users with JWT login, Argon2 password hashing, author-only editing, pagination, and email-based password reset. Profile pictures are resized with Pillow and stored in S3, and server-rendered pages use Jinja2 and Bootstrap 5. The database schema is managed with Alembic migrations, the API is covered by Pytest tests, and the app ships as a Docker image.",
+    endpoints: [
+      { method: "POST", path: "/api/users/token" },
+      { method: "GET", path: "/api/posts" },
+      { method: "POST", path: "/api/posts" },
+      { method: "PATCH", path: "/api/posts/{post_id}" },
+      { method: "POST", path: "/api/users/forgot-password" },
+      { method: "PATCH", path: "/api/users/{user_id}/picture" }
+    ],
+    tech: ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy", "Alembic", "Docker", "Pytest", "JWT Auth"],
+    githubUrl: "https://github.com/zaynab-abdallah/fastapi-blog",
     featured: true
   }
 ];

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type MouseEvent } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -7,7 +7,31 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 const MOBILE_MENU_ID = "mobile-menu";
 
 const focusRing =
-  "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const navLinks = [
+  { label: "About", id: "about" },
+  { label: "Skills", id: "skills" },
+  { label: "Projects", id: "projects" },
+  { label: "Experience", id: "experience" },
+  { label: "Contact", id: "contact" },
+] as const;
+
+type SectionId = (typeof navLinks)[number]["id"];
+
+/** Which layer of the stack each part of the page belongs to (the site's scroll "depth"). */
+const LAYERS = {
+  interface: { label: "Interface", dot: "bg-primary" },
+  api: { label: "API", dot: "bg-highlight" },
+  data: { label: "Data", dot: "bg-data" },
+} as const;
+
+const layerOf = (section: SectionId | null): keyof typeof LAYERS =>
+  section === "skills" || section === "projects"
+    ? "api"
+    : section === "experience" || section === "contact"
+      ? "data"
+      : "interface";
 
 /**
  * Scrolls to a section and moves keyboard focus to its heading, so the next Tab
@@ -31,22 +55,73 @@ const goToSection = (id: string, behavior: ScrollBehavior) => {
 const isPlainLeftClick = (e: MouseEvent<HTMLAnchorElement>) =>
   e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.defaultPrevented;
 
+/**
+ * Floating pill navigation.
+ * - The link of the section in view is marked (aria-current) and a highlight slides to it.
+ * - A chip names the current layer of the stack (Interface / API / Data) in its colour.
+ * - A thin violet -> cyan -> amber line along the bottom of the pill shows reading progress.
+ */
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [active, setActive] = useState<SectionId | null>(null);
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const linkRefs = useRef<Partial<Record<SectionId, HTMLAnchorElement | null>>>({});
   const prefersReducedMotion = usePrefersReducedMotion();
   // "instant" (not "auto") so scrolling is never smooth under reduced motion.
   const scrollBehavior: ScrollBehavior = prefersReducedMotion ? "instant" : "smooth";
 
+  // Scrolled state + reading progress (written straight to the DOM: no re-render per frame)
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setIsScrolled(window.scrollY > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
     };
-    handleScroll(); // correct state when the page loads already scrolled
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update(); // correct state when the page loads already scrolled
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
+
+  // Section in view: the one crossing a line 40% down the viewport
+  useEffect(() => {
+    const sections = navLinks.map((link) => document.getElementById(link.id)).filter((s): s is HTMLElement => !!s);
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target.id) : visible.delete(entry.target.id)));
+        const current = navLinks.find((link) => visible.has(link.id));
+        setActive(current ? current.id : null);
+      },
+      { rootMargin: "-40% 0px -59% 0px" },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  // Slide the highlight to the active link
+  useLayoutEffect(() => {
+    const measure = () => {
+      const link = active ? linkRefs.current[active] : null;
+      setIndicator(link ? { left: link.offsetLeft, width: link.offsetWidth } : null);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active]);
 
   // Escape closes the mobile menu and returns focus to the menu button.
   useEffect(() => {
@@ -61,34 +136,26 @@ const Navbar = () => {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isMobileMenuOpen]);
 
-  const navLinks = [
-    { label: "About", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Projects", href: "#projects" },
-    { label: "Experience", href: "#experience" },
-    { label: "Contact", href: "#contact" },
-  ];
-
   // Real links (href="#section"), so they are announced as links and can be opened in a new tab;
   // a normal click scrolls and moves focus into the section instead of jumping.
-  const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (!isPlainLeftClick(e)) return;
     e.preventDefault();
     setIsMobileMenuOpen(false);
-    goToSection(href.slice(1), scrollBehavior);
+    goToSection(id, scrollBehavior);
   };
 
-  // Solid while the mobile menu is open (nothing shows through), glass once scrolled.
-  const headerSurface = isMobileMenuOpen
-    ? "bg-background border-border"
+  const layer = LAYERS[layerOf(active)];
+
+  // Solid while the mobile menu is open, stronger glass once scrolled.
+  const pillSurface = isMobileMenuOpen
+    ? "bg-background border-border shadow-card"
     : isScrolled
-      ? "bg-background/80 backdrop-blur-lg border-border"
-      : "bg-transparent border-transparent";
+      ? "bg-background/75 border-border shadow-card backdrop-blur-xl"
+      : "bg-background/35 border-border/60 backdrop-blur-md";
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-base ease-out-soft ${headerSurface}`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4 lg:pt-4">
       {/* Skip link: first Tab stop, visible only while focused */}
       <a
         href="#main"
@@ -98,12 +165,14 @@ const Navbar = () => {
       </a>
 
       {/* One navigation landmark for the bar and the mobile menu */}
-      <nav aria-label="Primary">
-        <div className="max-w-6xl mx-auto px-6 h-16 lg:h-20 flex items-center justify-between">
+      <nav aria-label="Primary" className="mx-auto max-w-5xl">
+        <div
+          className={`relative flex h-14 items-center justify-between overflow-hidden rounded-pill border pl-3 pr-1.5 transition-[background-color,border-color,box-shadow] duration-base ease-out-soft lg:h-16 lg:pl-4 lg:pr-2 ${pillSurface}`}
+        >
           {/* Logo */}
           <a
             href="#main"
-            className={`text-xl font-bold text-foreground hover:text-primary transition-colors ${focusRing}`}
+            className={`shrink-0 ${focusRing}`}
             onClick={(e) => {
               if (!isPlainLeftClick(e)) return;
               e.preventDefault();
@@ -111,38 +180,62 @@ const Navbar = () => {
               document.getElementById("main")?.focus({ preventScroll: true });
             }}
           >
-            <img className="h-10 md:h-12 w-auto object-contain" src={`${import.meta.env.BASE_URL}logo.png`} alt="Zaynab Shaltout, back to top" />
+            <img className="h-9 w-auto object-contain lg:h-10" src={`${import.meta.env.BASE_URL}logo.png`} alt="Zaynab Shaltout, back to top" />
           </a>
 
-          <div className="flex items-center gap-1 md:gap-4">
-            {/* Desktop nav */}
-            <div className="hidden md:flex items-center gap-8">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  className={`text-sm text-muted-foreground hover:text-foreground transition-colors duration-base ease-out-soft relative group ${focusRing}`}
-                >
-                  {link.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-px bg-primary transition-[width] duration-base ease-out-soft motion-reduce:transition-none group-hover:w-full" />
-                </a>
-              ))}
-              <Button variant="brand" size="sm" asChild>
-                <a href="#contact" onClick={(e) => handleNavClick(e, "#contact")}>
-                  Hire Me
-                </a>
-              </Button>
-            </div>
+          {/* Desktop links with the sliding highlight */}
+          <div className="relative hidden items-center md:flex">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 my-auto h-9 rounded-pill bg-accent transition-[transform,width,opacity] duration-slow ease-out-soft motion-reduce:transition-none"
+              style={{
+                width: indicator?.width ?? 0,
+                transform: `translateX(${indicator?.left ?? 0}px)`,
+                opacity: indicator ? 1 : 0,
+              }}
+            />
+            {navLinks.map((link) => (
+              <a
+                key={link.id}
+                ref={(el) => (linkRefs.current[link.id] = el)}
+                href={`#${link.id}`}
+                aria-current={active === link.id ? "location" : undefined}
+                onClick={(e) => handleNavClick(e, link.id)}
+                className={`relative px-3.5 py-2 text-sm transition-colors duration-base ease-out-soft lg:px-4 ${focusRing} ${
+                  active === link.id ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1 lg:gap-2">
+            {/* Current layer of the stack */}
+            <span
+              aria-hidden="true"
+              className="hidden items-center gap-2 rounded-pill border border-border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground lg:inline-flex"
+            >
+              <span className={`h-2 w-2 rounded-full transition-colors duration-slow ${layer.dot}`} />
+              <span key={layer.label} className="animate-chip-in">
+                {layer.label}
+              </span>
+            </span>
+
+            <Button variant="brand" size="sm" className="hidden rounded-pill md:inline-flex" asChild>
+              <a href="#contact" onClick={(e) => handleNavClick(e, "contact")}>
+                Hire Me
+              </a>
+            </Button>
 
             {/* Theme toggle: always visible (after "Hire Me" on desktop, before the menu button on mobile) */}
             <ThemeToggle />
 
-            {/* Mobile menu button (44px touch target; -mr keeps the icon aligned with the page edge) */}
+            {/* Mobile menu button (44px touch target) */}
             <button
               ref={menuButtonRef}
               type="button"
-              className={`md:hidden -mr-2.5 inline-flex h-11 w-11 items-center justify-center text-foreground ${focusRing}`}
+              className={`inline-flex h-11 w-11 items-center justify-center text-foreground md:hidden ${focusRing}`}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMobileMenuOpen}
@@ -151,27 +244,38 @@ const Navbar = () => {
               {isMobileMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
             </button>
           </div>
+
+          {/* Reading progress, coloured through the three layers */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 bottom-0 h-[2px] overflow-hidden rounded-pill">
+            <span ref={progressRef} className="block h-full origin-left scale-x-0 bg-[image:var(--gradient-stack)]" />
+          </span>
         </div>
 
         {/* Mobile menu: always in the DOM (so aria-controls resolves), hidden while closed */}
-        <div id={MOBILE_MENU_ID} hidden={!isMobileMenuOpen} className="md:hidden bg-background border-t border-border">
-          <div className="px-6 py-4 space-y-4">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className={`block w-full text-left text-muted-foreground hover:text-foreground transition-colors duration-base ease-out-soft py-2.5 ${focusRing}`}
-              >
-                {link.label}
-              </a>
-            ))}
-            <Button variant="brand" size="sm" className="w-full" asChild>
-              <a href="#contact" onClick={(e) => handleNavClick(e, "#contact")}>
-                Hire Me
-              </a>
-            </Button>
-          </div>
+        <div
+          id={MOBILE_MENU_ID}
+          hidden={!isMobileMenuOpen}
+          className="mt-2 rounded-card border border-border bg-background p-3 shadow-card animate-chip-in md:hidden"
+        >
+          {navLinks.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              aria-current={active === link.id ? "location" : undefined}
+              onClick={(e) => handleNavClick(e, link.id)}
+              className={`flex w-full items-center justify-between rounded-control px-3 py-3 text-left transition-colors duration-base ease-out-soft hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                active === link.id ? "bg-accent font-medium text-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {link.label}
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${LAYERS[layerOf(link.id)].dot}`} />
+            </a>
+          ))}
+          <Button variant="brand" size="sm" className="mt-2 w-full" asChild>
+            <a href="#contact" onClick={(e) => handleNavClick(e, "contact")}>
+              Hire Me
+            </a>
+          </Button>
         </div>
       </nav>
     </header>

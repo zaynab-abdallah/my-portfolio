@@ -3,15 +3,16 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { socialLinks } from "@/data/social";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
-import profilePhoto from "@/img/WhatsApp Image 2026-10-16 at 12.59.10 AM.jpeg";
+import HeroStack from "@/components/HeroStack";
 
 const Hero = () => {
   const prefersReducedMotion = usePrefersReducedMotion();
   // "instant" (not "auto") because html has a global scroll-behavior: smooth.
   const scrollBehavior: ScrollBehavior = prefersReducedMotion ? "instant" : "smooth";
 
-  // Short staggered entrance; skipped entirely (content visible at once) under reduced motion.
-  const enter = (delay = "") => (prefersReducedMotion ? "" : `opacity-0 animate-fade-in-up ${delay}`);
+  // Staggered entrance: text slides in from the left (the stack assembles itself on the right).
+  // Skipped entirely (content visible at once) under reduced motion.
+  const enter = (delay = "") => (prefersReducedMotion ? "" : `animate-enter-left ${delay}`);
 
   // Scroll to a section and move keyboard focus to its heading (same behavior as the navbar links),
   // so the next Tab continues inside that section and screen readers announce where the user landed.
@@ -34,27 +35,17 @@ const Hero = () => {
       aria-labelledby="hero-title"
       className="relative overflow-hidden pt-28 pb-section lg:flex lg:min-h-[100svh] lg:items-center lg:pt-32"
     >
-      {/* Subtle grid pattern, faded towards the edges */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `linear-gradient(hsl(var(--primary)) 1px, transparent 1px),
-                           linear-gradient(90deg, hsl(var(--primary)) 1px, transparent 1px)`,
-          backgroundSize: "60px 60px",
-          maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
-        }}
-      />
-
-      {/* Single faint glow behind the photo side */}
-      <div
-        aria-hidden="true"
-        className="absolute -top-24 right-0 h-[520px] w-[520px] translate-x-1/4 rounded-full bg-primary/10 blur-[120px]"
-      />
+      {/* Light from the three layers: violet, cyan and amber washes (static under reduced motion) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black_65%,transparent)]">
+        {/* Light theme only: layered blush / lavender / lilac wash (hidden in the dark theme) */}
+        <div className="hero-wash absolute inset-0" />
+        <div className="glow-drift absolute -top-32 right-[-10%] h-[560px] w-[560px] rounded-full bg-primary/15 blur-[120px]" />
+        <div className="glow-drift absolute bottom-[-20%] right-[25%] h-[420px] w-[420px] rounded-full bg-data/10 blur-[110px] [animation-delay:-5s]" />
+        <div className="glow-drift absolute left-[-15%] top-[30%] h-[420px] w-[420px] rounded-full bg-highlight/10 blur-[110px] [animation-delay:-9s]" />
+      </div>
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
           {/* Text column (first in reading order) */}
           <div>
             {/* Status badge */}
@@ -66,21 +57,24 @@ const Hero = () => {
             {/* Name */}
             <h1
               id="hero-title"
-              className={`text-balance text-display font-semibold text-foreground ${enter("animation-delay-100")}`}
+              className={`text-balance font-display text-display font-semibold text-foreground ${enter("animation-delay-100")}`}
             >
-              Hi, I'm <span className="text-gradient">Zaynab Shaltout</span>
+              Hi, I'm{" "}
+              {/* Solid colour on purpose: gradient-clipped text (background-clip: text) can fail
+                  to paint inside an animated element in some browsers/GPUs, hiding the name. */}
+              <span className="inline-block text-primary">Zaynab Shaltout</span>
             </h1>
 
             {/* Title */}
             <p className={`mt-4 text-lead font-medium text-foreground/80 ${enter("animation-delay-200")}`}>
-              Full-Stack Developer | React &amp; Next.js
+              Full-Stack Developer | React, Next.js, Python &amp; FastAPI
             </p>
 
-            {/* Description */}
+            {/* Description (technologies limited to those used in published projects) */}
             <p className={`mt-6 max-w-xl text-lead text-muted-foreground ${enter("animation-delay-300")}`}>
               I build complete web applications, from responsive React and Next.js interfaces
-              to API routes, authentication, and cloud backend services. I care about clean code
-              and products that are simple and pleasant to use.
+              to REST APIs with Python, FastAPI, and PostgreSQL, including authentication and
+              automated tests. I care about clean code and products that are simple and pleasant to use.
             </p>
 
             {/* CTAs */}
@@ -114,20 +108,8 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Photo: above the text on mobile, right column on desktop */}
-          <div className={`order-first justify-self-start lg:order-last lg:justify-self-end ${enter()}`}>
-            <div className="rounded-full bg-gradient-to-br from-primary via-highlight to-primary/40 p-[2px] shadow-card">
-              <img
-                src={profilePhoto}
-                alt="Zaynab Shaltout"
-                width={320}
-                height={320}
-                decoding="async"
-                className="h-28 w-28 rounded-full border-4 border-background object-cover sm:h-32 sm:w-32 lg:h-72 lg:w-72 xl:h-80 xl:w-80"
-                style={{ objectPosition: "center 1%" }}
-              />
-            </div>
-          </div>
+          {/* The full stack, in 3D (after the text on mobile) */}
+          <HeroStack className="-mx-6 sm:mx-0" />
         </div>
       </div>
     </section>

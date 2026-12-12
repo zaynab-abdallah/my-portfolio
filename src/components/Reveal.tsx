@@ -16,6 +16,13 @@ export interface RevealProps extends Omit<HTMLAttributes<HTMLElement>, "children
   y?: number;
   /** Reveal only the first time the element enters the viewport. Default true. */
   once?: boolean;
+  /** Starting horizontal offset in px (negative = from the left). Default 0. */
+  x?: number;
+  /**
+   * Controlled mode: when given, this decides visibility instead of the element's own
+   * viewport check. Lets a parent reveal a group in a fixed order (use `delay` to stagger).
+   */
+  show?: boolean;
 }
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -40,6 +47,8 @@ export function Reveal({
   duration = 600,
   y = 16,
   once = true,
+  x = 0,
+  show,
   ...rest
 }: RevealProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -47,7 +56,7 @@ export function Reveal({
   // Keyboard safety net: if focus moves inside before the element has scrolled
   // into view, reveal it at once (no fade) so a focused control is never invisible.
   const [revealedByFocus, setRevealedByFocus] = useState(false);
-  const visible = inView || revealedByFocus;
+  const visible = (show ?? inView) || revealedByFocus;
 
   if (prefersReducedMotion) {
     return (
@@ -59,7 +68,7 @@ export function Reveal({
 
   const style: CSSProperties = {
     opacity: visible ? 1 : 0,
-    transform: visible ? "none" : `translate3d(0, ${y}px, 0)`,
+    transform: visible ? "none" : `translate3d(${x}px, ${y}px, 0)`,
     transition: revealedByFocus
       ? "none"
       : `opacity ${duration}ms ${EASE} ${delay}ms, transform ${duration}ms ${EASE} ${delay}ms`,

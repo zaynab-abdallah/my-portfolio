@@ -12,7 +12,7 @@ const queryClient = new QueryClient();
 const basePath = import.meta.env.VITE_BASE_PATH || "/";
 
 // Theme: dark by default, optional light; the choice is remembered (localStorage "theme").
-// index.html applies a saved choice before first paint, so there is no dark flash for light users.
+// index.html applies the saved (or default) theme before first paint, so there is no flash of the wrong theme.
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="dark" themes={["dark", "light"]} enableSystem={false} disableTransitionOnChange>
     <QueryClientProvider client={queryClient}>

@@ -1,6 +1,6 @@
 /**
  * Technologies grouped by area. Only technologies used in published
- * projects are listed; no proficiency levels are claimed.
+ * projects or professional work are listed; no proficiency levels are claimed.
  */
 export interface SkillCategory {
   title: string;
@@ -21,11 +21,17 @@ export const skillCategories: SkillCategory[] = [
       "Context API",
       "Framer Motion",
       "TypeScript",
+      "Bootstrap 5",
     ]
   },
   {
     title: "Backend Development",
     skills: [
+      "Python",
+      "FastAPI",
+      "SQLAlchemy (async)",
+      "Pydantic",
+      "JWT Authentication",
       "Next.js API Routes",
       "Authentication (Kinde Auth)",
       "Appwrite (Backend-as-a-Service)",
@@ -34,6 +40,8 @@ export const skillCategories: SkillCategory[] = [
   {
     title: "Databases",
     skills: [
+      "PostgreSQL",
+      "Alembic (migrations)",
       "Appwrite Databases",
       "Browser Storage (localStorage)",
     ]
@@ -48,8 +56,10 @@ export const skillCategories: SkillCategory[] = [
     ]
   },
   {
-    title: "Tools & Technologies",
+    title: "Tools, Testing & DevOps",
     skills: [
+      "Pytest",
+      "Docker",
       "Git / GitHub",
       "Vite",
       "Vercel",
