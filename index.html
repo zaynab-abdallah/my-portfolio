@@ -24,20 +24,20 @@
       })();
     </script>
 
-    <!-- Fonts: Fraunces (display headings) + Geist (UI/body) + Geist Mono (labels, tags).
+    <!-- Fonts: Geist (headings, UI, body) + Geist Mono (labels, tags).
          Loaded without blocking the first paint: the stylesheet is preloaded and applied once it arrives.
          Until then (or if Google Fonts is unreachable) text uses the fallback stacks in tailwind.config.ts
-         (Georgia for headings; system-ui, Segoe UI, Roboto... for body), and display=swap switches as soon as the fonts load. -->
+         (system-ui, Segoe UI, Roboto...), and display=swap switches as soon as the fonts load. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap"
       onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap" />
     </noscript>
     <link rel="icon" type="image/png" href="/icon/png-transparent-letter-computer-icons-z-alphabet-alphabet-collection-miscellaneous-angle-desktop-wallpaper-thumbnail.png" />
 

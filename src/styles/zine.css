@@ -1,0 +1,368 @@
+/* =====================================================================
+   Studio Zine: shared tokens and primitives for the redesigned sections.
+   Colours come from the theme variables in index.css; this file adds what
+   those do not cover (gradients, glass surfaces, glows).
+
+   Every name is prefixed "zn-" so nothing collides with Tailwind utilities.
+   Imported at the top of index.css, ahead of the utilities, so a Tailwind
+   class on the same element always wins.
+   ===================================================================== */
+
+/* Dark (default): the existing violet -> cyan palette */
+:root,
+.dark {
+  --zn-grad: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--highlight)));
+  --zn-grad-ink: hsl(var(--primary-foreground));
+  --zn-text-grad: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--highlight)));
+  --zn-card: hsl(var(--card));
+  --zn-card-border: hsl(var(--border));
+  --zn-card-shadow: 0 24px 50px -30px hsl(240 40% 2% / 0.8);
+  --zn-spot: hsl(var(--primary) / 0.16);
+  --zn-pill: hsl(var(--primary) / 0.1);
+  --zn-pill-border: hsl(var(--primary) / 0.28);
+  --zn-aurora-1: hsl(var(--primary) / 0.28);
+  --zn-aurora-2: hsl(var(--highlight) / 0.18);
+}
+
+/* Light (Rose Quartz): rose -> orchid -> violet on frosted surfaces */
+.light {
+  --zn-grad: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--highlight)) 55%, hsl(var(--data)));
+  --zn-grad-ink: hsl(var(--primary-foreground));
+  --zn-text-grad: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--highlight)) 50%, hsl(var(--data)));
+  --zn-card: hsl(var(--card) / 0.66);
+  --zn-card-border: hsl(var(--primary) / 0.14);
+  --zn-card-shadow: 0 24px 50px -30px hsl(319 54% 24% / 0.45);
+  --zn-spot: hsl(var(--primary) / 0.13);
+  --zn-pill: hsl(var(--primary) / 0.08);
+  --zn-pill-border: hsl(var(--primary) / 0.2);
+  --zn-aurora-1: hsl(336 82% 76% / 0.55);
+  --zn-aurora-2: hsl(254 72% 78% / 0.55);
+}
+
+/* ---- Gradient text and fills ---- */
+.zn-grad-text {
+  background-image: var(--zn-text-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.zn-grad-fill {
+  background-image: var(--zn-grad);
+  color: var(--zn-grad-ink);
+}
+
+/* ---- Section heading: pill label over a large title ---- */
+.zn-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid var(--zn-pill-border);
+  border-radius: 999px;
+  background: var(--zn-pill);
+  color: hsl(var(--primary));
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.zn-kicker::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.zn-title {
+  font-size: clamp(2.5rem, 1.1rem + 5.2vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* ---- Bento card ----
+   --zn-mx / --zn-my follow the pointer (set by the component that uses it);
+   without them the spotlight simply sits in the middle. */
+@property --zn-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes zn-spin {
+  to {
+    --zn-angle: 360deg;
+  }
+}
+.zn-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px, 2.4vw, 30px);
+  border: 1px solid var(--zn-card-border);
+  border-radius: 28px;
+  background: var(--zn-card);
+  box-shadow: var(--zn-card-shadow);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.zn-card::before,
+.zn-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.zn-card::before {
+  background: radial-gradient(420px circle at var(--zn-mx, 50%) var(--zn-my, 50%), var(--zn-spot), transparent 45%);
+}
+.zn-card::after {
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--zn-angle), transparent 0 55%, hsl(var(--primary)) 75%, hsl(var(--highlight)) 90%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.zn-card > * {
+  position: relative;
+}
+@media (hover: hover) {
+  .zn-card:hover::before,
+  .zn-card:hover::after {
+    opacity: 1;
+  }
+  .zn-card:hover::after {
+    animation: zn-spin 4s linear infinite;
+  }
+}
+
+/* ---- Icon tile and pill list ---- */
+.zn-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--zn-pill-border);
+  border-radius: 13px;
+  background: var(--zn-pill);
+  color: hsl(var(--primary));
+}
+.zn-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border: 1px solid var(--zn-pill-border);
+  border-radius: 999px;
+  background: var(--zn-pill);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+/* ---- Soft drifting glow behind a card or section ---- */
+@keyframes zn-drift {
+  50% {
+    transform: translate(30px, -20px) scale(1.15);
+  }
+}
+.zn-aurora {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: var(--zn-aurora-1);
+  filter: blur(60px);
+  pointer-events: none;
+}
+.zn-aurora-2 {
+  background: var(--zn-aurora-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zn-aurora {
+    animation: zn-drift 14s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zn-card::after {
+    animation: none;
+  }
+  .zn-card::before,
+  .zn-card::after {
+    transition: none;
+  }
+}
+
+/* ---- Section-level tokens ---- */
+:root,
+.dark {
+  --zn-ink-soft: 238 20% 82%;
+  --zn-ring-2: var(--highlight);
+  --zn-paper: #1a1b2b;
+  --zn-code: #0b0c14;
+  --zn-code-bar: #171828;
+  --zn-band: #12131f;
+  --zn-band-ink: #ececf4;
+  --zn-band-accent: #8b7bff;
+  --zn-seam: #0b0c14;
+  --zn-bg-about: radial-gradient(ellipse at 80% 0%, rgb(139 123 255 / 0.16), transparent 60%), #0b0c14;
+  --zn-bg-skills: radial-gradient(ellipse at 15% 10%, rgb(56 200 232 / 0.1), transparent 55%),
+    radial-gradient(ellipse at 90% 90%, rgb(245 177 66 / 0.07), transparent 55%), #0b0c14;
+  --zn-bg-projects: radial-gradient(ellipse at 90% 0%, rgb(139 123 255 / 0.14), transparent 55%),
+    radial-gradient(ellipse at 0% 80%, rgb(56 200 232 / 0.08), transparent 55%), #0b0c14;
+}
+.light {
+  --zn-ink-soft: 268 33% 26%;
+  --zn-ring-2: var(--data);
+  --zn-paper: #fff8fb;
+  --zn-code: #2b1b3d;
+  --zn-code-bar: #3a2850;
+  --zn-band: #2b1b3d;
+  --zn-band-ink: #fceef3;
+  --zn-band-accent: #f7a8c9;
+  --zn-seam: #faedf5;
+  --zn-bg-about: radial-gradient(ellipse at 85% 10%, rgb(240 150 190 / 0.35), transparent 55%),
+    radial-gradient(ellipse at 0% 90%, rgb(190 160 240 / 0.35), transparent 55%),
+    linear-gradient(160deg, #fceef3, #f7e6f2 55%, #f1e6fa);
+  --zn-bg-skills: radial-gradient(ellipse at 10% 0%, rgb(190 160 240 / 0.35), transparent 55%),
+    radial-gradient(ellipse at 95% 100%, rgb(244 164 200 / 0.35), transparent 55%), linear-gradient(180deg, #eeeafb, #f3e9f8);
+  --zn-bg-projects: radial-gradient(ellipse at 90% 0%, rgb(244 164 200 / 0.4), transparent 55%),
+    radial-gradient(ellipse at 0% 70%, rgb(190 160 240 / 0.35), transparent 55%), linear-gradient(180deg, #f3e9f8, #fceef3);
+}
+
+/* ---- Layout shared by the sections ---- */
+.zn-section {
+  padding: clamp(72px, 8vw, 120px) clamp(20px, 4vw, 56px);
+}
+.zn-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.zn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: 40px;
+}
+.zn-head .zn-title {
+  margin-top: 16px;
+}
+.zn-lead {
+  max-width: 380px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+[data-zn] :focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 4px;
+}
+
+/* ---- Card behaviour: entrance and hover lift (BentoCard) ---- */
+.zn-lift {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s, filter 0.5s;
+}
+@media (hover: hover) {
+  .zn-lift:hover {
+    transform: translateY(-4px);
+  }
+}
+.zn-rv {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.zn-rv.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--zn-d, 0ms), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--zn-d, 0ms);
+}
+.zn-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: hsl(var(--muted-foreground));
+}
+.zn-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Large pill buttons ---- */
+.zn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 1.5px solid var(--zn-pill-border);
+  border-radius: 999px;
+  background: var(--zn-card);
+  color: hsl(var(--foreground));
+  font-size: 0.97rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+}
+.zn-btn-main {
+  border-color: transparent;
+  background: var(--zn-grad);
+  color: var(--zn-grad-ink);
+}
+.zn-btn svg {
+  width: 19px;
+  height: 19px;
+}
+@media (hover: hover) {
+  .zn-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--zn-card-shadow);
+  }
+}
+@media (max-width: 639px) {
+  .zn-btn {
+    width: 100%;
+  }
+}
+
+/* ---- Monogram (navbar and footer) ---- */
+.zn-mono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--zn-grad);
+  color: var(--zn-grad-ink);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Reduced motion: nothing in the redesigned areas moves */
+@media (prefers-reduced-motion: reduce) {
+  [data-zn],
+  [data-zn] *,
+  [data-zn] *::before,
+  [data-zn] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The small section label sits on the tinted backdrops, so it uses a stronger ink than --primary */
+.zn-kicker {
+  color: #a79bff;
+}
+.light .zn-kicker {
+  color: #9a1b49;
+}

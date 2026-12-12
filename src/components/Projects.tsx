@@ -1,293 +1,308 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { ExternalLink, Github, Plus, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import SectionHeader from "@/components/SectionHeader";
-import Reveal from "@/components/Reveal";
+import { useState, type PointerEvent } from "react";
+import {
+  ArrowLeftRight,
+  ArrowUpRight,
+  Columns2,
+  Download,
+  FileText,
+  Heart,
+  LayoutGrid,
+  LineChart,
+  MapPin,
+  Search,
+  ShoppingCart,
+  Star,
+  Sun,
+  type LucideIcon,
+} from "lucide-react";
+import ApiExplorer from "@/components/zine/ApiExplorer";
+import BentoCard from "@/components/zine/BentoCard";
+import BookingSteps from "@/components/zine/BookingSteps";
+import SectionHeading from "@/components/zine/SectionHeading";
 import { projects, type Project } from "@/data/projects";
+import { projectShowcase, type ProjectShowcase } from "@/data/project-showcase";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 /**
- * Projects as preview tiles with a details row.
- *
- * - Tiles: all the same size. The preview (screenshot, or for API projects a console-style
- *   panel of real endpoints), the project title, and a "View project" hint.
- * - Opening a tile expands a full-width details row directly below that tile's row
- *   (description, tech, links), so the grid never leaves an empty gap beside it.
- * - One project is open at a time; each has its own subtle tone (top line, glow, open ring).
- *
- * Layout: a centred flex-wrap of equal tiles (1 / 2 / 3 per row on mobile / md / lg), so an
- * incomplete last row is centred instead of leaving a hole. Tiles and the single details row
- * are placed with CSS `order` (tiles at even positions, the details row at the odd slot after
- * the open tile's row), computed per breakpoint so the panel lands under the right row. In the DOM the panel follows the open tile, so keyboard focus goes
- * tile → details → next tile.
- *
- * Interaction: tiles are real <button>s (click, tap, Enter, Space) with aria-expanded;
- * Escape or the close button collapses the details and returns focus to the tile.
+ * Projects as a bento of distinct cards: a tilting browser window, a booking flow, a feature
+ * board, a cinema card and an API explorer. Facts, links and screenshots come from
+ * data/projects.ts; which design each uses (and its short texts) from data/project-showcase.ts.
+ * A project without an entry there still appears, as a plain full-width card.
  */
 
-// Distinct but coordinated hues (violet, teal, cyan, indigo, orchid), matched by position.
-const PROJECT_HUES = [258, 172, 192, 228, 288];
-const COLLAPSE_MS = 500; // matches the .expand-panel transition
+const FEATURE_ICONS: Record<string, LucideIcon> = {
+  Categories: LayoutGrid,
+  Search,
+  "Product details": FileText,
+  "Shopping cart": ShoppingCart,
+  Favorites: Heart,
+  "Hourly & daily forecasts": LineChart,
+  Geolocation: MapPin,
+  "Unit switching": ArrowLeftRight,
+  "Favorite cities": Star,
+  "City comparison": Columns2,
+  "Current conditions": Sun,
+};
 
-const toneStyle = (hue: number) => ({ "--h": hue }) as CSSProperties;
+const FILTERS = [
+  { label: "All", tech: null },
+  { label: "React", tech: "React" },
+  { label: "Next.js", tech: "Next.js" },
+  { label: "Vanilla JS", tech: "JavaScript" },
+  { label: "Python", tech: "Python" },
+];
 
-/** Index of the last tile in the same row as `index`, with `perRow` equal tiles per row. */
-const rowEnd = (index: number, perRow: number) =>
-  Math.min(Math.floor(index / perRow) * perRow + perRow - 1, projects.length - 1);
+const external = { target: "_blank", rel: "noopener noreferrer" };
 
-/** CSS order for a grid child: base (mobile), md and lg. See .grid-order in index.css. */
-const orderStyle = (base: number, md: number, lg: number) => ({ "--o": base, "--o-md": md, "--o-lg": lg }) as CSSProperties;
+const ProjectLinks = ({ project }: { project: Project }) => (
+  <div className="zn-pj-links">
+    {project.liveUrl && (
+      <a
+        className="zn-link zn-link-main"
+        href={project.liveUrl}
+        {...external}
+        aria-label={`Live demo, ${project.title} (opens in a new tab)`}
+      >
+        Live demo
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+    )}
+    <a
+      className={`zn-link ${project.liveUrl ? "zn-link-ghost" : "zn-link-main"}`}
+      href={project.githubUrl}
+      {...external}
+      aria-label={`${project.liveUrl ? "Code" : "View code on GitHub"}, ${project.title} (opens in a new tab)`}
+    >
+      {project.liveUrl ? "Code" : "View code on GitHub"}
+      {!project.liveUrl && <ArrowUpRight aria-hidden="true" />}
+    </a>
+  </div>
+);
 
-/** Preview for projects without a screenshot: a console-style panel of real API routes. */
-function ApiPreview({ project }: { project: Project }) {
-  const endpoints = project.endpoints ?? [];
-  return (
-    <div className="flex aspect-[16/10] w-full flex-col bg-[hsl(228_20%_6%)] p-5 text-left font-mono text-[13px] leading-relaxed text-[hsl(220_9%_88%)] sm:p-6">
-      <div className="mb-4 flex items-center gap-2 text-xs text-[hsl(214_8%_62%)]">
-        <span className="h-2 w-2 rounded-full bg-[color:var(--tone)]" />
-        {project.tech.slice(0, 2).join(" · ")} — REST API
+const Screenshot = ({ project }: { project: Project }) => (
+  <img
+    src={project.image}
+    alt={`Screenshot of the ${project.title}`}
+    width={project.imageWidth}
+    height={project.imageHeight}
+    loading="lazy"
+    decoding="async"
+  />
+);
+
+const Browser = ({ project }: { project: Project }) => (
+  <div className="zn-browser">
+    {project.liveUrl && (
+      <div className="zn-browser-bar" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <span>{project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
       </div>
-      <ul className="space-y-1.5">
-        {/* Three routes: leaves the bottom free for the title / "View project" overlay */}
-        {endpoints.slice(0, 3).map((endpoint) => (
-          <li key={`${endpoint.method} ${endpoint.path}`} className="flex gap-3 truncate">
-            <span className="w-12 shrink-0 font-semibold text-[color:var(--tone)]">{endpoint.method}</span>
-            <span className="truncate">{endpoint.path}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+    )}
+    <Screenshot project={project} />
+  </div>
+);
+
+const Features = ({ names = [], className }: { names?: string[]; className: string }) => (
+  <ul className={className} aria-label="Features">
+    {names.map((name) => {
+      const Icon = FEATURE_ICONS[name] ?? Star;
+      return (
+        <li key={name}>
+          <Icon aria-hidden="true" />
+          {name}
+        </li>
+      );
+    })}
+  </ul>
+);
+
+const Pills = ({ project }: { project: Project }) => (
+  <ul className="zn-pills" aria-label={`Technologies used in ${project.title}`}>
+    {project.tech.map((tech) => (
+      <li key={tech} className="zn-pill">
+        {tech}
+      </li>
+    ))}
+  </ul>
+);
+
+/** The visual part of a card, which differs per design. */
+const Body = ({ project, show }: { project: Project; show?: ProjectShowcase }) => {
+  switch (show?.variant) {
+    case "browser":
+      return (
+        <>
+          <Browser project={project} />
+          <ul className="zn-how" aria-label="How it works">
+            {show.notes?.map((note) => (
+              <li key={note.title}>
+                <b>{note.title}</b>
+                {note.text}
+              </li>
+            ))}
+          </ul>
+          <Features names={show.features} className="zn-feats" />
+        </>
+      );
+    case "booking":
+      return (
+        <>
+          <div className="zn-doc-shot">
+            <Screenshot project={project} />
+          </div>
+          <BookingSteps steps={show.steps ?? []} />
+        </>
+      );
+    case "features":
+      return (
+        <>
+          <div className="zn-wx-shot">
+            <Browser project={project} />
+            {project.tech.includes("PWA") && (
+              <span className="zn-pwa">
+                <Download aria-hidden="true" />
+                Installable PWA
+              </span>
+            )}
+          </div>
+          <Features names={show.features} className="zn-wx-feats" />
+        </>
+      );
+    case "cinema":
+      return (
+        <>
+          <div className="zn-film">
+            <Screenshot project={project} />
+          </div>
+          <div
+            className="zn-pipe"
+            role="img"
+            aria-label="How trending works: a search goes to the TMDB API, is recorded in Appwrite, and surfaces trending movies"
+          >
+            <span className="zn-pipe-node">Search</span>
+            <span className="zn-wire" />
+            <span className="zn-pipe-node">TMDB API</span>
+            <span className="zn-wire zn-w2" />
+            <span className="zn-pipe-node">Appwrite → Trending</span>
+          </div>
+          <p className="zn-caption">{show.caption}</p>
+        </>
+      );
+    case "api":
+      return (
+        <>
+          <ApiExplorer
+            name={project.githubUrl.split("/").pop() ?? ""}
+            endpoints={project.endpoints ?? []}
+            notes={show.endpointNotes ?? {}}
+          />
+          <ul className="zn-api-extra">
+            {show.notes?.map((note) => (
+              <li key={note.title}>
+                <b>{note.title}</b>
+                {note.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    default:
+      return project.image ? <Browser project={project} /> : null;
+  }
+};
 
 const Projects = () => {
-  // `active` = project whose details row is mounted; `open` = whether it is expanded.
-  // Closing collapses first, then unmounts the row once the animation has finished.
-  const [active, setActive] = useState<number | null>(null);
-  const [open, setOpen] = useState(false);
-  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const closeTimer = useRef<number>();
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const baseId = useId();
-  const panelId = `${baseId}-details`;
+  const [filter, setFilter] = useState<string | null>(null);
+  const reduced = usePrefersReducedMotion();
+  const liveCount = projects.filter((p) => p.liveUrl).length;
+  const matching = projects.filter((p) => !filter || p.tech.includes(filter));
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
-
-  // Expand on the frame after mounting, so the panel animates from collapsed to open.
-  useEffect(() => {
-    if (active === null) return;
-    const frame = requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
-    return () => cancelAnimationFrame(frame);
-  }, [active]);
-
-  // Once expanded, bring the details into view (they appear below the tile's row).
-  useEffect(() => {
-    if (!open) return;
-    const timer = window.setTimeout(
-      () => panelRef.current?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion ? "instant" : "smooth" }),
-      prefersReducedMotion ? 0 : COLLAPSE_MS + 20,
-    );
-    return () => window.clearTimeout(timer);
-  }, [open, active, prefersReducedMotion]);
-
-  const close = (returnFocus = false) => {
-    const index = active;
-    setOpen(false);
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setActive(null), prefersReducedMotion ? 0 : COLLAPSE_MS);
-    if (returnFocus && index !== null) buttonRefs.current[index]?.focus();
+  // 3D tilt of the featured browser window (mouse only)
+  const tilt = (e: PointerEvent<HTMLElement>) => {
+    const frame = e.currentTarget.querySelector<HTMLElement>(".zn-browser");
+    if (!frame || reduced || e.pointerType !== "mouse") return;
+    const rect = frame.getBoundingClientRect();
+    frame.style.setProperty("--ry", `${((e.clientX - rect.left) / rect.width - 0.5) * 10}deg`);
+    frame.style.setProperty("--rx", `${-((e.clientY - rect.top) / rect.height - 0.5) * 8}deg`);
   };
-
-  const toggle = (index: number) => {
-    window.clearTimeout(closeTimer.current);
-    if (active === index) {
-      // Same project: close it, or re-open it if it is still mid-collapse.
-      if (open) close();
-      else setOpen(true);
-      return;
-    }
-    setOpen(false);
-    setActive(index);
+  const untilt = (e: PointerEvent<HTMLElement>) => {
+    const frame = e.currentTarget.querySelector<HTMLElement>(".zn-browser");
+    frame?.style.setProperty("--rx", "0deg");
+    frame?.style.setProperty("--ry", "0deg");
   };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === "Escape" && active !== null) {
-      event.preventDefault();
-      close(true);
-    }
-  };
-
-  const activeProject = active !== null ? projects[active] : null;
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="relative">
-      <div className="section-container">
-        <SectionHeader
+    <section data-zn id="projects" aria-labelledby="projects-title" className="zn-section zn-projects">
+      <div className="zn-wrap">
+        <SectionHeading
           id="projects-title"
-          eyebrow="Portfolio"
-          title="Featured Projects"
-          description="A selection of projects that showcase my skills and passion for development"
+          kicker="Projects"
+          title="Things I've built,"
+          accent="end to end."
+          meta={
+            <p className="zn-meta">
+              {projects.length} featured projects · {liveCount} live demos · all on GitHub
+            </p>
+          }
+          aside={
+            <div role="group" aria-label="Filter projects by technology" className="zn-chips">
+              {FILTERS.map((f) => (
+                <button key={f.label} type="button" aria-pressed={filter === f.tech} onClick={() => setFilter(f.tech)}>
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          }
         />
+        <p className="sr-only" aria-live="polite">
+          {filter ? `${matching.length} of ${projects.length} projects highlighted` : ""}
+        </p>
 
-        {/* Equal tiles: 1 / 2 / 3 per row; widths subtract the gaps (gap-6, lg:gap-8). */}
-        <ul className="flex flex-wrap items-start justify-center gap-6 lg:gap-8">
+        <div className="zn-pj-grid">
           {projects.map((project, index) => {
-            const isOpen = active === index && open;
-            const hue = PROJECT_HUES[index % PROJECT_HUES.length];
+            const show = projectShowcase[project.title];
+            const variant = show?.variant;
+            const hit = !filter || project.tech.includes(filter);
+            const titleId = `project-${index + 1}-title`;
+            // The narrow booking card has its links at the bottom, under the technologies
+            const linksBelow = variant === "booking";
 
-            return [
-              <li
+            return (
+              <BentoCard
                 key={project.title}
-                style={orderStyle(index * 2, index * 2, index * 2)}
-                className="grid-order w-full md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4rem)/3)]"
+                as="article"
+                aria-labelledby={titleId}
+                delay={index % 2 === 1 ? 120 : 0}
+                className={`zn-pj ${variant ? `zn-pj-${variant}` : ""} ${hit ? (filter ? "is-match" : "") : "is-dim"}`}
+                onPointerMove={variant === "browser" ? tilt : undefined}
+                onPointerLeave={variant === "browser" ? untilt : undefined}
               >
-                <Reveal delay={(index % 3) * 90}>
-                  <article
-                    aria-label={project.title}
-                    onKeyDown={onKeyDown}
-                    style={toneStyle(hue)}
-                    className={`tone surface surface-interactive relative overflow-hidden ${
-                      isOpen ? "border-[color:var(--tone)] shadow-[0_0_0_1px_var(--tone),0_24px_48px_-24px_var(--tone)]" : ""
-                    }`}
-                  >
-                    {/* Signature tone line across the top */}
-                    <span aria-hidden="true" className="absolute inset-x-0 top-0 z-10 h-[3px] bg-gradient-to-r from-[color:var(--tone)] via-[color:var(--tone)] to-transparent" />
-
-                    <button
-                      ref={(el) => (buttonRefs.current[index] = el)}
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={active === index ? panelId : undefined}
-                      onClick={() => toggle(index)}
-                      className="group relative block w-full overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                    >
-                      {project.image ? (
-                        <img
-                          src={project.image}
-                          alt=""
-                          width={project.imageWidth}
-                          height={project.imageHeight}
-                          loading="lazy"
-                          decoding="async"
-                          className="zoom-media block aspect-[16/10] w-full object-cover object-top"
-                        />
-                      ) : (
-                        <div className="zoom-media">
-                          <ApiPreview project={project} />
-                        </div>
-                      )}
-
-                      {/* Overlay: shade from the bottom, title, and the hint */}
-                      <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[hsl(228_20%_5%/0.9)] via-[hsl(228_20%_5%/0.2)] to-transparent" />
-                      <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-5">
-                        <span className="min-w-0 truncate text-sm font-semibold text-[hsl(220_9%_96%/0.92)]">
-                          {project.title}
-                        </span>
-                        <span className="inline-flex shrink-0 items-center gap-2 rounded-pill border border-[hsl(220_9%_96%/0.25)] bg-[hsl(228_20%_5%/0.55)] px-3 py-1.5 text-xs font-medium text-[hsl(220_9%_96%)] backdrop-blur-sm">
-                          {isOpen ? "Close" : "View project"}
-                          <Plus
-                            aria-hidden="true"
-                            className={`h-3.5 w-3.5 transition-transform duration-base ease-out-soft ${isOpen ? "rotate-45" : "group-hover:rotate-90"}`}
-                          />
-                        </span>
-                      </span>
-                    </button>
-                  </article>
-                </Reveal>
-              </li>,
-
-              // Details row: only for the active project, placed after its tile's row
-              active === index && activeProject && (
-                <li
-                  key={`${project.title}-details`}
-                  style={{
-                    ...orderStyle(index * 2 + 1, rowEnd(index, 2) * 2 + 1, rowEnd(index, 3) * 2 + 1),
-                    ...toneStyle(hue),
-                  }}
-                  // Full row. Negative top margin cancels the row gap while collapsed; the gap
-                  // is re-created inside the panel (pt-*), so it opens and closes smoothly.
-                  className="grid-order tone w-full -mt-6 lg:-mt-8"
-                >
-                  <div
-                    ref={panelRef}
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={`${panelId}-title`}
-                    data-open={open}
-                    onKeyDown={onKeyDown}
-                    className="expand-panel"
-                  >
-                    <div className="pt-6 lg:pt-8">
-                      <div className="surface relative overflow-hidden border-[color:var(--tone)]">
-                        <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[color:var(--tone)] to-transparent" />
-                        <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-12 lg:p-10">
-                          {/* Story */}
-                          <div className="min-w-0">
-                            <h3 id={`${panelId}-title`} className="font-display text-h3 font-semibold text-foreground">
-                              {activeProject.title}
-                            </h3>
-                            <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">{activeProject.description}</p>
-                          </div>
-
-                          {/* Stack and links */}
-                          <div className="min-w-0 lg:border-l lg:border-border lg:pl-10">
-                            <p className="font-mono text-eyebrow uppercase text-muted-foreground">Built with</p>
-                            <ul aria-label={`Technologies used in ${activeProject.title}`} className="mt-3 flex flex-wrap gap-2">
-                              {activeProject.tech.map((tech) => (
-                                <li key={tech}>
-                                  <Badge variant="tag">{tech}</Badge>
-                                </li>
-                              ))}
-                            </ul>
-
-                            <div className="mt-6 flex flex-wrap gap-3">
-                              {activeProject.liveUrl && (
-                                <Button variant="brandOutline" size="sm" asChild>
-                                  <a
-                                    href={activeProject.liveUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={`Live Demo, ${activeProject.title} (opens in a new tab)`}
-                                  >
-                                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                                    Live Demo
-                                  </a>
-                                </Button>
-                              )}
-                              {/* Without a live demo, Code is the main action, so it gets the outlined style */}
-                              <Button variant={activeProject.liveUrl ? "ghost" : "brandOutline"} size="sm" asChild>
-                                <a
-                                  href={activeProject.githubUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  aria-label={`Code, ${activeProject.title} source on GitHub (opens in a new tab)`}
-                                >
-                                  <Github className="h-4 w-4" aria-hidden="true" />
-                                  Code
-                                </a>
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => close(true)}
-                          aria-label={`Close ${activeProject.title} details`}
-                          className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-control text-muted-foreground transition-colors duration-base hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <X className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
+                <div className="zn-pj-top">
+                  <div>
+                    <span className="zn-pj-no">
+                      {String(index + 1).padStart(2, "0")}
+                      {show ? ` · ${show.label}` : ""}
+                    </span>
+                    <h3 id={titleId}>{project.title}</h3>
+                    {show?.subtitle && <p className="zn-pj-sub">{show.subtitle}</p>}
                   </div>
-                </li>
-              ),
-            ];
+                  {!linksBelow && <ProjectLinks project={project} />}
+                </div>
+
+                <Body project={project} show={show} />
+
+                <Pills project={project} />
+                {linksBelow && <ProjectLinks project={project} />}
+                <details className="zn-more">
+                  <summary>Full description</summary>
+                  <p>{project.description}</p>
+                </details>
+              </BentoCard>
+            );
           })}
-        </ul>
+        </div>
       </div>
     </section>
   );

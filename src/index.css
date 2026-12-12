@@ -1,3 +1,12 @@
+/* Studio Zine shared tokens and primitives (before the utilities, so utilities can override) */
+@import "./styles/zine.css";
+@import "./styles/navbar.css";
+@import "./styles/hero.css";
+@import "./styles/about.css";
+@import "./styles/skills.css";
+@import "./styles/projects.css";
+@import "./styles/experience-contact.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -82,65 +91,70 @@
     --duration-slow: 600ms;
   }
 
-  /* Light theme: "drafting paper". Cool paper with a fine blueprint grid, pastel light,
-     deep ink type, crisp white surfaces with violet-tinted shadows.
+  /* Light theme: "Rose Quartz". Blush paper washed with lavender, plum type,
+     rose / orchid / violet for the three layers. All text colours pass WCAG AA
+     on the background, card and hover surfaces.
      (Type settings are identical in both themes, so switching never reflows the page.) */
   .light {
     color-scheme: light;
 
-    --background: 240 33% 98%;           /* #F7F7FB cool paper */
-    --foreground: 236 30% 12%;           /* #151627 ink */
+    --background: 306 42% 95%;           /* #F8EEF7 blush paper */
+    --foreground: 268 39% 17%;           /* #2B1B3D plum */
 
-    --card: 0 0% 100%;                   /* #FFFFFF */
-    --card-foreground: 236 30% 12%;
+    --card: 334 100% 99%;                /* #FFF8FB */
+    --card-foreground: 268 39% 17%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 236 30% 12%;
+    --popover: 334 100% 99%;
+    --popover-foreground: 268 39% 17%;
 
-    --primary: 249 72% 57%;              /* #5B45E0 violet: Interface */
-    --primary-foreground: 0 0% 100%;
+    --primary: 339 69% 43%;              /* #B92257 rose: Interface */
+    --primary-foreground: 334 100% 99%;
 
-    --secondary: 240 30% 95%;            /* #EEEEF8 */
-    --secondary-foreground: 236 30% 12%;
+    --secondary: 308 40% 92%;            /* #F3E3F1 */
+    --secondary-foreground: 268 39% 17%;
 
-    --muted: 240 30% 95%;
-    --muted-foreground: 235 14% 38%;     /* #535671 */
+    --muted: 308 40% 92%;
+    --muted-foreground: 275 17% 37%;     /* #5F4E6E */
 
-    --accent: 248 100% 96%;              /* #EEEBFF */
-    --accent-foreground: 236 30% 12%;
+    --accent: 330 58% 93%;               /* #F7E1EC subtle hover surface */
+    --accent-foreground: 268 39% 17%;
 
-    --highlight: 193 82% 31%;            /* #0E7490 cyan: API */
-    --highlight-foreground: 0 0% 100%;
+    --highlight: 288 55% 45%;            /* #9833B0 orchid: API */
+    --highlight-foreground: 334 100% 99%;
 
-    --data: 26 90% 37%;                  /* #B45309 amber: Data */
-    --data-foreground: 0 0% 100%;
+    --data: 258 65% 54%;                 /* #6D3FD6 violet: Data */
+    --data-foreground: 334 100% 99%;
 
     --destructive: 0 72% 51%;            /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 238 25% 89%;               /* #DCDDEC */
-    --input: 238 25% 89%;
-    --ring: 249 72% 57%;
+    --border: 308 32% 86%;               /* #E6CFE3 */
+    --input: 308 32% 86%;
+    --ring: 339 69% 43%;
 
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--highlight)));
     --gradient-stack: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--highlight)), hsl(var(--data)));
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(240 33% 98%));
-    --shadow-glow: 0 18px 48px -12px hsl(249 72% 57% / 0.35);
-    --shadow-card: 0 1px 2px hsl(236 30% 12% / 0.05), 0 12px 32px -16px hsl(249 60% 35% / 0.18);
-    --shadow-soft: 0 1px 2px hsl(236 30% 12% / 0.06);
-    --shadow-card-hover: 0 2px 4px hsl(236 30% 12% / 0.05), 0 24px 48px -18px hsl(249 60% 35% / 0.32);
+    --gradient-card: linear-gradient(145deg, hsl(334 100% 99%), hsl(306 42% 96%));
+    --shadow-glow: 0 18px 48px -12px hsl(339 69% 43% / 0.35);
+    --shadow-card: 0 1px 2px hsl(268 39% 17% / 0.05), 0 12px 32px -16px hsl(319 54% 24% / 0.18);
+    --shadow-soft: 0 1px 2px hsl(268 39% 17% / 0.06);
+    --shadow-card-hover: 0 2px 4px hsl(268 39% 17% / 0.05), 0 24px 48px -18px hsl(319 54% 24% / 0.32);
 
-    --texture-dot: hsl(236 30% 12% / 0.06);
-    --texture-line: hsl(249 60% 45% / 0.055);
-    --backdrop-glow-1: hsl(249 95% 70% / 0.18);
-    --backdrop-glow-2: hsl(191 85% 55% / 0.14);
-    --backdrop-glow-3: hsl(37 95% 60% / 0.14);
+    --texture-dot: transparent;
+    --backdrop-glow-1: hsl(336 82% 76% / 0.3);
+    --backdrop-glow-2: hsl(258 75% 76% / 0.28);
+    --backdrop-glow-3: hsl(330 80% 80% / 0.28);
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+
+  /* Sections carry their own top padding; this keeps headings clear of the floating navbar */
+  html {
+    scroll-padding-top: 12px;
   }
 
   /* Smooth in-page scrolling only for users who have not asked for reduced motion */
@@ -157,12 +171,10 @@
     background-size: 22px 22px;
   }
 
-  /* Light theme: blueprint grid (hairlines every 32px) instead of dots */
+  /* Light theme: a soft blush -> lavender -> lilac wash instead of the dot grid */
   .light body {
-    background-image:
-      linear-gradient(var(--texture-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--texture-line) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background-image: linear-gradient(180deg, hsl(279 35% 95%), hsl(339 80% 96%) 34%, hsl(249 58% 95%) 64%, hsl(279 35% 95%));
+    background-size: auto;
   }
 
   /* Coloured light from the three layers, fixed behind all content (static; one painted layer) */
@@ -183,340 +195,6 @@
     color: hsl(var(--primary-foreground));
   }
 
-  /* Display serif: tuned optical size and slightly softer weight for large headings */
-  .font-display {
-    font-optical-sizing: auto;
-    font-variation-settings: "SOFT" 50, "WONK" 0;
-  }
-}
-
-@layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-primary);
-  }
-}
-
-@layer components {
-  .section-container {
-    @apply max-w-6xl mx-auto px-6 py-20 lg:py-28;
-  }
-
-  /* ---- New shared classes (T2.3) — adopted section by section in T3 ---- */
-
-  /* Section wrapper: centered content width, fluid gutters and vertical rhythm */
-  .section-shell {
-    width: 100%;
-    max-width: var(--content-max);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-    padding-block: var(--section-y);
-  }
-
-  /* Static card surface: solid card background, hairline border, no blur */
-  .surface {
-    background-color: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-  }
-
-  /* Interactive card: combine with .surface. Animates only transform,
-     shadow and border colour (never transition-all). */
-  .surface-interactive {
-    transition-property: transform, box-shadow, border-color;
-    transition-duration: var(--duration-base);
-    transition-timing-function: var(--ease-out);
-  }
-
-  /* Lift only on devices with a real hover, so touch taps never stick */
-  @media (hover: hover) {
-    .surface-interactive:hover {
-      border-color: hsl(var(--primary) / 0.35);
-      box-shadow: var(--shadow-card-hover);
-      transform: translateY(-2px);
-    }
-  }
-
-  /* Reduced motion: keep the colour/shadow feedback, drop the movement */
-  @media (prefers-reduced-motion: reduce) {
-    .surface-interactive {
-      transition-property: box-shadow, border-color;
-    }
-    .surface-interactive:hover {
-      transform: none;
-    }
-  }
-
-  /* Media inside an interactive card: slight zoom on card hover.
-     Its parent must clip (overflow-hidden). Hover devices only; no zoom under reduced motion. */
-  .zoom-media {
-    transition: transform var(--duration-slow) var(--ease-out);
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .surface-interactive:hover .zoom-media {
-      transform: scale(1.03);
-    }
-  }
-}
-
-/* Animations */
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fade-in-up var(--duration-slow) var(--ease-out) forwards;
-}
-
-.animation-delay-100 { animation-delay: 0.1s; }
-.animation-delay-200 { animation-delay: 0.2s; }
-.animation-delay-300 { animation-delay: 0.3s; }
-.animation-delay-400 { animation-delay: 0.4s; }
-.animation-delay-500 { animation-delay: 0.5s; }
-
-/* Hero background glow: slow, gentle drift and breathe.
-   Uses the individual translate/scale properties so it adds to (never replaces)
-   the element's Tailwind transform. Only runs when the user has not asked for reduced motion. */
-@keyframes glow-drift {
-  0%, 100% {
-    translate: 0 0;
-    scale: 1;
-    opacity: 1;
-  }
-  50% {
-    translate: -32px 24px;
-    scale: 1.08;
-    opacity: 0.75;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .glow-drift {
-    animation: glow-drift 14s ease-in-out infinite;
-  }
-}
-
-/* ---- Hero entrance: text from the left, portrait from the right ----
-   fill-mode "both" holds the start state during the delay, so no opacity-0 class is needed. */
-@keyframes enter-left {
-  from {
-    opacity: 0;
-    transform: translate3d(-48px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes enter-right {
-  from {
-    opacity: 0;
-    transform: translate3d(64px, 0, 0) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes underline-draw {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-.animate-enter-left {
-  animation: enter-left 800ms var(--ease-out) both;
-}
-
-.animate-enter-right {
-  animation: enter-right 1000ms var(--ease-out) both;
-}
-
-.animate-underline-draw {
-  transform-origin: left center;
-  animation: underline-draw 900ms var(--ease-out) both;
-}
-
-.animation-delay-600 { animation-delay: 0.6s; }
-.animation-delay-700 { animation-delay: 0.7s; }
-.animation-delay-900 { animation-delay: 0.9s; }
-
-/* ---- Tones: one hue per skill area / project, coordinated around the violet–teal palette.
-   Components set --h (hue) inline; lightness adapts to the theme so tones stay legible. ---- */
-:root,
-.dark {
-  --tone-s: 85%;
-  --tone-l: 70%;
-}
-
-.light {
-  --tone-s: 70%;
-  --tone-l: 40%;
-}
-
-.tone {
-  --tone: hsl(var(--h, 250) var(--tone-s) var(--tone-l));
-}
-
-/* Tones are for graphics (dots, bars, icons, borders), never for text: at equal lightness
-   teal/cyan are much brighter than violet, so tone-coloured text would fail contrast. */
-.tone-soft {
-  background-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.15);
-}
-
-/* Skill chip: tinted pill with a tone dot; lifts and glows in its tone on hover */
-.skill-chip {
-  border: 1px solid hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.3);
-  background-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.08);
-  transition-property: transform, border-color, box-shadow, background-color;
-  transition-duration: var(--duration-base);
-  transition-timing-function: var(--ease-out);
-}
-
-@media (hover: hover) {
-  .skill-chip:hover {
-    border-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.7);
-    background-color: hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.14);
-    box-shadow: 0 10px 24px -14px hsl(var(--h, 250) var(--tone-s) var(--tone-l) / 0.9);
-    transform: translateY(-2px);
-  }
-}
-
-@keyframes chip-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.animate-chip-in {
-  animation: chip-in 450ms var(--ease-out) both;
-}
-
-/* ---- Project card: details panel that expands below the preview ----
-   grid-template-rows 0fr -> 1fr animates to the content's natural height.
-   visibility hides the closed panel from keyboard and screen readers, and switches
-   only after the closing animation has finished. */
-.expand-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    grid-template-rows 500ms var(--ease-out),
-    opacity 250ms ease,
-    visibility 0s linear 500ms;
-}
-
-.expand-panel > * {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.expand-panel[data-open="true"] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  visibility: visible;
-  transition:
-    grid-template-rows 500ms var(--ease-out),
-    opacity 400ms ease 120ms,
-    visibility 0s;
-}
-
-/* Grid/flex child placed by CSS order per breakpoint (Projects: tiles + details row).
-   Components set --o / --o-md / --o-lg inline; breakpoints match Tailwind's md / lg. */
-.grid-order {
-  order: var(--o, 0);
-}
-
-@media (min-width: 768px) {
-  .grid-order {
-    order: var(--o-md, var(--o, 0));
-  }
-}
-
-@media (min-width: 1024px) {
-  .grid-order {
-    order: var(--o-lg, var(--o-md, var(--o, 0)));
-  }
-}
-
-/* ---- Experience timeline: the line draws with scroll (--progress 0..1, set by the component) ---- */
-.timeline-progress {
-  transform-origin: top center;
-  transform: scaleY(var(--progress, 0));
-}
-
-.timeline-node {
-  opacity: 0;
-  transform: translate3d(-16px, 0, 0);
-  transition:
-    opacity 500ms var(--ease-out),
-    transform 500ms var(--ease-out);
-}
-
-.timeline-node[data-reached="true"] {
-  opacity: 1;
-  transform: none;
-}
-
-.timeline-dot {
-  transition:
-    background-color 300ms var(--ease-out),
-    box-shadow 300ms var(--ease-out),
-    transform 300ms var(--ease-out);
-}
-
-.timeline-node[data-reached="true"] .timeline-dot {
-  background-color: hsl(var(--primary));
-  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
-  transform: scale(1.1);
-}
-
-/* Reduced motion: no entrance or expand animation; content ends visible and the line is fully drawn.
-   (Components also skip these classes under reduced motion; this is the safety net.) */
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up,
-  .animate-enter-left,
-  .animate-enter-right,
-  .animate-chip-in {
-    animation: none;
-    opacity: 1;
-  }
-  .animate-underline-draw {
-    animation: none;
-    transform: none;
-  }
-  .skill-chip,
-  .expand-panel,
-  .expand-panel[data-open="true"],
-  .timeline-node,
-  .timeline-dot {
-    transition: none;
-  }
-  .skill-chip:hover {
-    transform: none;
-  }
-  .timeline-progress {
-    transform: none;
-  }
-  .timeline-node {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* =====================================================================

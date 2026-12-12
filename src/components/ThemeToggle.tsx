@@ -82,7 +82,7 @@ const ThemeToggle = () => {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-pill text-muted-foreground transition-colors duration-base ease-out-soft hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:h-10 md:w-10"
+      className="zn-icon-btn"
     >
       {/* Both icons are present; the inactive one rotates away */}
       <Sun
